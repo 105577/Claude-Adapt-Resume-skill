@@ -64,9 +64,7 @@ git pull upstream main
 
 ## License
 
-[PolyForm Noncommercial 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0): free to use, modify
-and share for personal and other noncommercial purposes, including your own job search. Any commercial use (selling it,
-offering it as a paid service, building it into a product) needs permission from the author. See `LICENSE`.
+MIT (see `LICENSE`): free to use, modify and share, including commercially, as long as the copyright notice is kept.
 
 Starter designs use Poppins, Inter and Source Serif 4, each under its own SIL Open Font License (`fonts/*/OFL.txt`).
 When your design uses your own fonts, they stay in your private copy.
