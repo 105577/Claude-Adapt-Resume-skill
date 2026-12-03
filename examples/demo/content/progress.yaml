@@ -1,0 +1,26 @@
+# Progress of this workspace. Written by scripts/status.py (--confirm) and scripts/stress_test.py.
+# Don't edit by hand: confirmations must come from the person.
+checks:
+  stress_test:
+    date: '2026-12-03'
+    design: 598b0559552322e0
+    profile: profiles/growth-marketing.yaml
+confirmed:
+  private_repo:
+    date: '2026-12-03'
+    note: 'Demo workspace: fictional person, nothing private.'
+  interview_done:
+    date: '2026-12-03'
+    note: 'Demo workspace: fictional interview.'
+  overview_reviewed:
+    date: '2026-12-03'
+    note: 'Demo workspace: overview written for the example.'
+  design_confirmed:
+    date: '2026-12-03'
+    note: 'Demo workspace: uses the sidebar starter.'
+  targets_validated:
+    date: '2026-12-03'
+    note: 'Demo workspace: targets written for the example.'
+  profiles_approved:
+    date: '2026-12-03'
+    note: 'Demo workspace: both base CVs built for the example.'

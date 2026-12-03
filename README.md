@@ -25,6 +25,10 @@ You open this repository in [Claude Code](https://claude.com/claude-code) and sa
 5. **Applications.** Paste a job offer: you get a tailored CV, a keyword check, a short analysis (fit,
    requirement → evidence, gaps) and, if you want, a polished short note in your voice.
 
+Claude keeps track of where you are: `python3 scripts/status.py` shows each step's checklist, and a step only
+counts as done when its checks pass and you've confirmed it (your confirmations are recorded with your words).
+Come back a week later and it picks up where you left off.
+
 Every build is checked automatically: each bullet fits on one line, no lonely words at the end of a paragraph, the page is filled
 (not packed at the top), the text is readable, and the order an applicant tracking system (ATS) reads it in is right. Your corrections are
 written down once (`content/rules.md`) and applied to every future CV.
@@ -49,7 +53,7 @@ written down once (`content/rules.md`) and applied to every future CV.
 | Path | What |
 |---|---|
 | `.claude/skills/adapt-resume/` | The skill: the step-by-step guides Claude follows |
-| `scripts/` | Build, layout check, ATS check, design extraction, comparison, stress test |
+| `scripts/` | Progress status, build, layout check, ATS check, design extraction, comparison, stress test |
 | `designs/` | Starter designs · `lib/cv.typ`: shared helpers · `docs/data-contract.md`: what a design receives |
 | `examples/demo/` | A complete made-up person: master file, target jobs, base CVs, one application |
 | `content/`, `profiles/`, `applications/`, `template/`, `CVs/` | **Your** workspace (created during onboarding) |

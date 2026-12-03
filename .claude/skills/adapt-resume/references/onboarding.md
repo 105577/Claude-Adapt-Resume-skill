@@ -72,5 +72,9 @@ Write answers into master **as you go** (sources: `interview_<date>`), then re-r
 - No unanswered `question:` on anything that will be printed; drafts are confirmed, corrected or `avoid`.
 - The person has read `content/OVERVIEW.md` and said it's right.
 - Their first preferences are written in `content/rules.md` (see [feedback.md](feedback.md)).
+- Recorded, each right after the person said it (quote them):
+  `python3 scripts/status.py --confirm private_repo "…"` (as soon as they confirm the repo is private),
+  `--confirm interview_done "…"`, then `--confirm overview_reviewed "…"` (the step's sign-off).
+- `python3 scripts/status.py` shows step 1 done.
 
 Next: Step 2, design.

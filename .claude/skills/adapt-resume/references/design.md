@@ -90,5 +90,8 @@ one: `python3 scripts/use_design.py <name>`, then adjust colours/fonts in `conte
 - Recreation: the person confirmed it looks like their CV. Starter: they chose it and its colours.
 - `stress_test.py` passes and the sheet looks right; the budget is in `content/settings.yaml`.
 - Anything the person said about the look is in `content/rules.md`.
+- `python3 scripts/status.py --confirm design_confirmed "…"` right after the person approves it, then
+  `status.py` shows step 2 done. Any later edit to `template/cv.typ` reopens the step until `stress_test.py`
+  passes again (status.py compares the design's fingerprint).
 
 Next: Step 3, target jobs.

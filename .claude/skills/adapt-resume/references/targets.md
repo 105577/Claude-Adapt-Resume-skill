@@ -48,5 +48,7 @@ Write `content/targets.yaml` (one entry per target, schema as in the demo), run 
 ## Done when
 - 2–4 targets, each with ≥ 3 real offers saved, must-prove points with evidence, keywords, honest gaps, headline and
   summary chosen by the person, and the profile name it will use.
+- `python3 scripts/status.py --confirm targets_validated "…"` after the person validated each target, then
+  `status.py` shows step 3 done.
 
 Next: Step 4, base profiles.

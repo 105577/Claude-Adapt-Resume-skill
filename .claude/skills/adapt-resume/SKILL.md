@@ -11,15 +11,30 @@ repository. Their content lives in the workspace at the repository root: `conten
 `applications/`, `template/`, `CVs/`. A complete example is in `examples/demo/`. Read its files when you need
 to see what "good" looks like.
 
-## Where are we? (check the state first, every time)
+## Where are we? (run this first, every session)
 
-| State of the workspace | Step to run | Guide |
-|---|---|---|
-| No `content/master.yaml` | **1. Onboarding**: setup, sources, master file, interview | [onboarding.md](references/onboarding.md) |
-| Master exists, no `template/cv.typ` | **2. Design**: recreate their CV design, or pick a starter | [design.md](references/design.md) + [design-pitfalls.md](references/design-pitfalls.md) |
-| No targets in `content/targets.yaml` | **3. Target jobs**: define 2–4 job types with them | [targets.md](references/targets.md) |
-| Targets without a profile in `profiles/` | **4. Base profiles**: one base CV per target | [profiles.md](references/profiles.md) |
-| Everything above exists | **5. Apply**: tailor a CV (+ short note) to an offer | [apply.md](references/apply.md) |
+```bash
+python3 scripts/status.py
+```
+
+It combines automatic checks (master complete, design stress-tested, offers per target, every base CV building
+without warnings…) with the person's recorded confirmations, and prints the current step, what's missing and
+the next action. **Trust it over your memory of earlier sessions**, and run it again before telling the person a
+step is finished: a step is finished only when status.py says so.
+
+| Step | Guide |
+|---|---|
+| **1. Onboarding**: setup, sources, master file, interview | [onboarding.md](references/onboarding.md) |
+| **2. Design**: recreate their CV design, or pick a starter | [design.md](references/design.md) + [design-pitfalls.md](references/design-pitfalls.md) |
+| **3. Target jobs**: define 2–4 job types with them | [targets.md](references/targets.md) |
+| **4. Base profiles**: one base CV per target | [profiles.md](references/profiles.md) |
+| **5. Apply**: tailor a CV (+ short note) to an offer | [apply.md](references/apply.md) |
+
+**Confirmations** are what no script can see ("the recreation looks like my CV"). Record one only right after the
+person said it, with their words: `python3 scripts/status.py --confirm <key> "their words"`. Never record one on
+their behalf, from an earlier session, or because it "seems fine". The script refuses a step's sign-off while
+that step has failing checks or an earlier step isn't done: fix what it lists, don't work around it.
+`content/progress.yaml` is written only by status.py and stress_test.py; don't edit it.
 
 Always: [writing-rules.md](references/writing-rules.md) for every word that goes on a CV, and
 [feedback.md](references/feedback.md) every time the person corrects or prefers something.
@@ -28,7 +43,8 @@ If the person asks for a later step before the earlier ones exist (e.g. sends a 
 is missing in one line, then do the minimum earlier steps needed, quickly. Don't refuse, and don't skip the
 master: a tailored CV without a master file is a one-off, not a system.
 
-Tell the person where they are in the journey at the start of each step ("Step 2 of 5: your design").
+Tell the person where they are at the start of each session, from status.py ("Step 2 of 5: your design, 2 of 4
+done; next: the stress test").
 
 ## Non-negotiable rules
 
@@ -50,6 +66,8 @@ Tell the person where they are in the journey at the start of each step ("Step 2
 ## Commands
 
 ```bash
+python3 scripts/status.py [--fast]                                # where are we? (first, every session)
+python3 scripts/status.py --confirm <key> "the person's words"     # record a confirmation
 python3 scripts/check_setup.py                                    # dependencies
 python3 scripts/new_workspace.py                                  # create content/, profiles/… from skeleton/
 python3 scripts/overview.py                                       # content/OVERVIEW.md: readable master + targets
@@ -66,5 +84,6 @@ build options at the top of `scripts/build.py`.
 
 ## Finishing each step
 
-End every step with: what was done (one line per file), what the person should check, what's next.
+End every step with: what was done (one line per file), what the person should check, the output of
+`python3 scripts/status.py`, and what's next.
 Commit with a clear message when the repository is a git repo, and remind them the repo must stay private.

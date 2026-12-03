@@ -1,0 +1,4 @@
+# Progress of this workspace. Written by scripts/status.py (--confirm) and scripts/stress_test.py.
+# Don't edit by hand: confirmations must come from the person. See where you are: python3 scripts/status.py
+checks: {}
+confirmed: {}

@@ -25,6 +25,8 @@ targets:
       - { gap: "No people management", answer: "Coordinated a team of 3 at Parcelo without formal reports." }
     sample_offers:
       - "applications/2026-12-fieldnote-growth-marketer/job.md"
+      - "applications/2026-11-tidewell-growth-manager/job.md"
+      - "applications/2026-11-brightloop-acquisition-manager/job.md"
     headline: growth_marketing
     summary: growth_intro
     framing: "growth_* topics first; ops_* only for the data angle"
@@ -51,7 +53,10 @@ targets:
       kanso: [ops_1]
     gaps:
       - { gap: "No Salesforce", answer: "HubSpot only; learnt Power BI and SQL on the job in 3 months." }
-    sample_offers: []
+    sample_offers:
+      - "applications/2026-11-kestrel-marketing-ops-manager/job.md"
+      - "applications/2026-11-orchard-crm-manager/job.md"
+      - "applications/2026-12-lumen-marketing-ops-specialist/job.md"
     headline: marketing_ops
     summary: ops_intro
     framing: "ops_* topics first; growth_* only as business context"

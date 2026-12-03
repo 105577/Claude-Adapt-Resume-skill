@@ -35,6 +35,7 @@ Profile format (see examples/demo/profiles/*.yaml for full examples):
 Design: <workspace>/template/cv.typ — the person's own CV design, recreated in Typst during onboarding
 (or a starter design copied from designs/). It reads build/data.json (docs/data-contract.md).
     python3 scripts/build.py profiles/x.yaml --design classic   # try a starter design (→ build/, not CVs/)
+    python3 scripts/build.py profiles/x.yaml --check            # verify only (→ build/check/, used by status.py)
 
 Output: <workspace>/CVs/<template_name>.pdf, or for an application
 <workspace>/CVs/Applications/<Company>/<template_name>_<Company>.pdf (+ note.txt from cover_note.md).
@@ -430,6 +431,9 @@ def main():
         out = ws / "CVs" / f"{name}.pdf"
     if "output" in p and not design:
         out = ws / p["output"]
+    if "--check" in sys.argv[1:]:   # verification only (status.py): never touches CVs/ or note.txt
+        slug = str(src.relative_to(ws)).replace("/", "_").removesuffix(".yaml")
+        out, note_src = ROOT / "build" / "check" / f"{slug}.pdf", None
     out.parent.mkdir(parents=True, exist_ok=True)
     if note_src and note_src.exists():
         # plain-text note next to the PDF, ready to paste (markdown title lines dropped)

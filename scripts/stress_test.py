@@ -171,6 +171,10 @@ def main():
         print(f"  max_main_words: {int(capacity * 0.85)}     # the page overflows at ~{capacity} words")
         print(f"  min_main_words: {int(capacity * 0.6)}      # below ~60% of capacity the page looks empty")
     print(f"\n{'PASS' if not failed else f'{failed} case(s) to fix'}")
+    if not failed and not design:   # the workspace's own design passed: record it (status.py checks the fingerprint)
+        import status
+        status.record_stress_test(ws, src.relative_to(ws))
+        print("recorded in content/progress.yaml (a later change to template/cv.typ needs a new stress test)")
     sys.exit(1 if failed else 0)
 
 

@@ -40,6 +40,8 @@ PDF), record any preference in `content/rules.md`, rebuild.
 
 ## Done when
 - Every target has a profile that builds without warnings and that the person approved.
-- `ats_check.py CVs/<name>.pdf` passes for each.
+- `ats_check.py CVs/<name>.pdf` passes for each (status.py rebuilds and checks them all).
+- `python3 scripts/status.py --confirm profiles_approved "…"` after the person approved every base CV, then
+  `status.py` shows step 4 done.
 
 Next: Step 5, tailoring to an offer.
