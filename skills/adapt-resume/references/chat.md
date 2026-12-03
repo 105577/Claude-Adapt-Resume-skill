@@ -13,12 +13,8 @@ CV folder in one file, which they keep and bring back.
    Project. Unpack it into a writable working folder:
    `python3 <skill>/scripts/pack.py open "<path to CV pack.zip>" cv`, then work inside `cv/` exactly as in a
    Cowork folder. Run `python3 <skill>/scripts/status.py cv` to see where they are.
-3. **No pack?** Ask once whether they have one (they may have forgotten to attach it). If they're new:
-   - Best: do the setup (steps 1–4) in Cowork, where nothing gets lost between sessions.
-   - Or do it here: `python3 <skill>/scripts/new_workspace.py cv` and follow the steps as usual. Setup takes
-     more than one chat, so give them the pack at the end of every chat (below) and ask them to attach it next time.
-   - Just one CV right now, no setup? Say plainly that it will be a one-off: you'll use their CV and the offer,
-     the result won't be as sharp, and nothing will be kept. Then still follow the writing rules and checks.
+3. **No pack?** Use the quick path ([quick.md](quick.md)): their current CV + the offer. If they mention having
+   a pack, ask them to attach it. If they say yes to keeping their info, give them their pack at the end.
 
 ## Tailoring from a link
 

@@ -7,7 +7,7 @@ then turns any job offer into a sharp one-page CV, in your own words. No technic
 |---|---|---|
 | ![classic](skills/adapt-resume/designs/classic/preview.png) | ![sidebar](skills/adapt-resume/designs/sidebar/preview.png) | ![banner](skills/adapt-resume/designs/banner/preview.png) |
 
-*Three starter designs, shown with a made-up person. If you already have a CV you like, Claude recreates that one instead.*
+*Three starter designs, shown with a made-up person. Claude picks the closest to your CV, or recreates yours exactly if you want.*
 
 ## Install
 
@@ -16,22 +16,23 @@ In Claude (desktop app or claude.ai): **Customize → Plugins → Add marketplac
 
 ## Use
 
-In **Cowork**, say **"Help me with my CV"**, or just send a job offer link. Claude takes it from there:
-- **The first time**, it asks for your current CV and LinkedIn, asks you a few questions about each role, and
-  keeps your design (or lets you pick one above). It saves all this in a folder on your computer (any folder
-  you like) so you only do it once, and it remembers where you stopped.
-- **Then, for every job offer**, you get a one-page CV tailored to it, in your design, plus a short note on how
-  well you fit and, if you want, a short message to send with it.
+Send a job offer link (or paste the offer) and your current CV, in Cowork or in chat. A few minutes later you
+get a one-page CV tailored to that offer, and a few lines on how well you fit. Claude may ask up to four quick
+questions first (you can skip them), including whether to keep your info for next time: yes or no.
 
-Claude never invents anything: a new fact only goes on your CV once you've confirmed it. Every CV is checked
+- **No**: nothing is kept. Next time, send your CV again.
+- **Yes**: next time, just send a link. In Cowork your info is saved in a folder on your computer (any folder you
+  pick); in chat Claude gives you a **CV pack** (one file) to keep, for example in a claude.ai Project.
+
+Whenever you want better CVs, ask Claude to go further: a short chat about each role (real numbers, your own
+words), your own CV design recreated exactly, or base CVs for the kinds of job you target. All optional.
+
+Claude never invents anything: a new fact only goes on your CV once you've told it. Every CV is checked
 automatically (one line per bullet, a full but uncrowded page, readable by the software recruiters use).
-
-**In chat**, it works the same, but chat can't keep a folder, so Claude gives you a **CV pack** (one file
-holding your CV data). Keep it in a claude.ai Project and send job offer links there.
 
 ## Privacy
 
-Your CV data stays in your folder (or your CV pack). The plugin itself contains no personal data.
+If you say no to keeping your info, nothing is kept. If you say yes, it stays in your folder (or your CV pack). The plugin itself contains no personal data.
 
 ## What's inside
 

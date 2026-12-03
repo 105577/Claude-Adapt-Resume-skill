@@ -37,8 +37,8 @@ Defaults learned from real feedback. The person's own rules (`content/rules.md`)
   the CV is the proof.
 - **Lead with a personal, company-specific hook** from `stories:` in master (a link to the company's market,
   product, mission, or something they lived).
-- **They write the core; you polish** and keep their voice, structure and vocabulary. Offer 2 options for any
-  sentence you'd change substantially.
+- **Their voice.** Draft from their own words (answers, stories, variants marked `verbatim`). If they wrote a
+  version, polish it and keep their structure and vocabulary; offer 2 options for any sentence you'd change a lot.
 - No "I am writing to apply for…", no "Dear Sir or Madam" unless they want it.
 
 ## Honesty (always)

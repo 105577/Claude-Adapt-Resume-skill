@@ -1,0 +1,5 @@
+# Measured by scripts/stress_test.py with the demo content (2026-12-03). use_design.py copies this into
+# content/settings.yaml when the workspace has no budget yet.
+max_bullet_chars: 96
+min_main_words: 245
+max_main_words: 347

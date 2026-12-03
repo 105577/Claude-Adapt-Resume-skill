@@ -15,8 +15,28 @@ touch "$T/marker"; sleep 1
 ok() { echo "✓ $*"; }; fail() { echo "✗ $*"; exit 1; }
 run() { "$PY" "$SK/scripts/$@"; }
 
-cd "$T/Documents"; echo "not a CV" > "other file.txt"      # any folder, already holding other things
+# --- quick path (the default): no folder, a scratch workspace, a starter design, one complete variant
+cd "$T"
 out=$(run setup.py); grep -q READY <<<"$out" && ok "setup.py: READY" || { echo "$out"; fail setup; }
+Q=$(run new_workspace.py --temp | sed -n 's/^workspace: //p'); [ -f "$Q/content/master.yaml" ] && ok "quick: scratch workspace" || fail "quick: scratch workspace"
+cd "$Q"; D="$SK/examples/demo"
+cp "$D/content/master.yaml" content/; cp "$D/assets/photo.jpg" assets/
+run use_design.py classic | grep -q "budget set" && ok "quick: starter design + its budget" || fail "quick: starter budget"
+mkdir -p applications/2026-12-lumen-ops
+cp "$D/applications/2026-12-lumen-marketing-ops-specialist/job.md" applications/2026-12-lumen-ops/
+"$PY" - "$D" <<'PYEOF'
+import sys, yaml, pathlib
+d = pathlib.Path(sys.argv[1]) / "profiles"
+v = {**yaml.safe_load((d / "_common.yaml").read_text()), **yaml.safe_load((d / "marketing-ops.yaml").read_text())}
+v.pop("extends", None); v.update(template_name="Camille-Laurent", company="Lumen")
+pathlib.Path("applications/2026-12-lumen-ops/variant.yaml").write_text(yaml.safe_dump(v, allow_unicode=True, sort_keys=False))
+PYEOF
+run build.py applications/2026-12-lumen-ops/variant.yaml >/dev/null && [ -f CVs/Applications/Lumen/Camille-Laurent_Lumen.pdf ] && ok "quick: tailored CV, no warnings" || { run build.py applications/2026-12-lumen-ops/variant.yaml; fail "quick build"; }
+run ats_check.py CVs/Applications/Lumen/Camille-Laurent_Lumen.pdf --job applications/2026-12-lumen-ops/job.md >/dev/null && ok "quick: ATS check" || fail "quick: ATS"
+rm -rf "$(dirname "$Q")"
+
+# --- saved CV, full improvements (any folder that already holds other files)
+cd "$T/Documents"; echo "not a CV" > "other file.txt"
 run new_workspace.py >/dev/null && [ -f CV/content/master.yaml ] && [ ! -e CV/applications/.gitkeep ] && ok "new workspace (in CV/, other files untouched)" || fail "new workspace"
 out=$(run status.py --fast); grep -q "Documents/CV" <<<"$out" && ok "status finds CV/ from the folder above" || { echo "$out"; fail "status from parent"; }
 cd CV

@@ -24,3 +24,16 @@ if dest.exists():
 dest.parent.mkdir(parents=True, exist_ok=True)
 shutil.copy(src, dest)
 print(f"✓ template/cv.typ (from the starter '{sys.argv[1]}') — it is now this workspace's own design: edit freely")
+
+# a starter is already calibrated: give the workspace its budget (bullet length, word range) unless it has one
+budget_f, settings_f = src.parent / "budget.yaml", ws / "content" / "settings.yaml"
+if budget_f.exists() and settings_f.exists():
+    import yaml
+    s = settings_f.read_text()
+    if not (yaml.safe_load(s) or {}).get("budget"):
+        values = {k: v for k, v in (yaml.safe_load(budget_f.read_text()) or {}).items()}
+        block = "budget:                    # from the starter design's calibration\n" + "".join(
+            f"  {k}: {v}\n" for k, v in values.items())
+        lines = [l for l in s.splitlines(keepends=True) if not l.startswith("budget:")]
+        settings_f.write_text("".join(lines).rstrip("\n") + "\n" + block)
+        print("✓ budget set in content/settings.yaml: " + ", ".join(f"{k} {v}" for k, v in values.items()))

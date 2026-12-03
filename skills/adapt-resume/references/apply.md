@@ -1,7 +1,7 @@
-# Step 5: Apply (tailor a CV to one offer)
+# Apply: tailor a CV to one offer, from their saved CV
 
-Goal: in ~10 minutes, a one-page CV tailored to the offer, an honest analysis, and (if wanted) a short note,
-all from master, in their design, without warnings.
+Goal: in a few minutes, a one-page CV tailored to the offer, a short honest analysis, and (if wanted) a short
+note, all from their saved info, in their design, without warnings. No saved CV yet? Use [quick.md](quick.md).
 
 Example: `<skill>/examples/demo/applications/2026-12-fieldnote-growth-marketer/`.
 
@@ -20,25 +20,26 @@ step 4 and anything unconfirmed. In a plain chat (no folder), first read [chat.m
    ```
    Override only what the offer needs:
    - `headline`: the job title, or close, **if** it's an honest description (must exist in master; add it there).
-   - `summary`: pick, or write 2 options in their voice for them to choose (into master).
+   - `summary`: pick one, or write one in their voice from their own words (into master); they can ask for another.
    - `experience`: reorder bullets, swap topics/variants to put the offer's requirements first.
    - `skills` / `tools`: reorder so the offer's words come first; drop irrelevant ones.
    - `lang: fr` (etc.) when the offer is in another language: every printed text needs a variant in that language
-     (build warns otherwise); write missing ones as `draft` and have the person confirm them.
+     (build warns otherwise). Add faithful translations of their own text (`lang: fr`, `src: [translation]`): a
+     translation is not a new claim, so no confirmation needed. Tell them in one line they can adjust the wording.
 3. **Build**, fix every warning: `python3 <skill>/scripts/build.py applications/<folder>/variant.yaml`
 4. **Keywords**: `python3 <skill>/scripts/ats_check.py CVs/Applications/<Company>/<Name>_<Company>.pdf --job applications/<folder>/job.md`
    - "in master, not CV": add them where they're true and relevant (bullet variant, tools, summary).
    - "nowhere": **ask the person** whether they have it. Never add it otherwise. Read the offer yourself too: the
      tool only knows words from their master and targets.
 5. **Look** at `.build/preview.png`: one page, nothing wrapped, the offer's top requirements visible in the top third.
-6. **Write `analysis.md`** (the person reads this, so keep it short and plain):
+6. **Write `analysis.md`** (kept with the application; tell them the gist in 3–5 lines rather than sending them to it):
    - the role in one line; fit (strong / good / stretch) and why;
    - a table: what they ask → evidence on the CV → ✅ / ⚠ / ❌;
    - what changed vs the base CV;
    - honest gaps and how to answer them in an interview;
    - questions for the person (anything unconfirmed).
-7. **Short note** (only if wanted): `cover_note.md`. The person writes the core; you polish and keep their voice
-   (see writing rules). `build.py` copies it as `note.txt` next to the PDF, ready to paste.
+7. **Short note** (only if wanted): `cover_note.md`. Draft it in their voice from their CV, answers and stories
+   (writing rules); if they give you their own version, polish it instead. `build.py` copies it as `note.txt` next to the PDF, ready to paste.
 8. **Hand it over**: the PDF (`CVs/Applications/<Company>/…`) and the note, in plain words: fit in one line, the
    2–3 things you changed, any question. Show the preview image if you can. Keep `analysis.md` for whoever wants detail.
 9. When they've applied, add `Applied <date>` at the top of `analysis.md` (or in their own tracker, if they have one).

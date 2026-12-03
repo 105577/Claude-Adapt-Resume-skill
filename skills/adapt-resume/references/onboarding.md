@@ -1,5 +1,8 @@
 # Step 1: Onboarding (setup, sources, master file, interview)
 
+An improvement, never a prerequisite: do it when they want better CVs. If they came through the quick path,
+the workspace and a first master already exist: skip 1.1–1.3 (check them) and go to the interview (1.4).
+
 Goal: `content/master.yaml` holds **everything** the person has done, in every phrasing they've ever used, each
 fact confirmed by them. This file is the reason the system works: every later CV picks from it. Plan for
 30–60 minutes with the person. Don't rush the interview: that's where the quality comes from.

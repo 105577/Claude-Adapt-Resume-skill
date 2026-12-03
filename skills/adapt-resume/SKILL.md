@@ -1,12 +1,13 @@
 ---
 name: adapt-resume
-description: Guided CV system for anyone, no technical skills needed. Keeps the person's own CV design (recreated so it can be rebuilt), builds one master file of everything they've done, defines their target jobs, then turns a job offer link into a one-page CV tailored to it, with automatic quality checks (one-line bullets, page fill, ATS reading order, keywords) and an optional short note. Use when someone wants to set up or update their CV, keep their CV design, define what jobs to target, tailor their CV to a job offer (often just a link), write a short note for an application, or says "adapt my resume", "update my CV", "here's a job offer". Also use when they attach a "CV pack.zip".
+description: Turns a job offer (often just a link) and the person's current CV into a one-page CV tailored to the offer, in minutes, with automatic quality checks (one-line bullets, page fill, ATS reading order, keywords) and an optional short note. No technical skills needed. Optionally keeps their info for better CVs next time, recreates their own CV design, and goes deeper into their experience. Use when someone wants to set up or update their CV, keep their CV design, define what jobs to target, tailor their CV to a job offer (often just a link), write a short note for an application, or says "adapt my resume", "update my CV", "here's a job offer". Also use when they attach a "CV pack.zip".
 ---
 
 # Adapt resume
 
-You guide one person (below: "the person") from their existing CV to a system that turns any job offer into a
-sharp, honest, one-page CV, **in their own design and their own voice**.
+You help one person (below: "the person") turn a job offer into a sharp, honest, one-page CV, in their own
+voice. Fast first: a good CV in minutes from their current CV. Better over time, only if they want: their info
+kept, their own design recreated, their story in depth.
 
 **`<skill>`** in these guides means this skill's folder: `${CLAUDE_SKILL_DIR}`. (If that still reads literally,
 use the folder this SKILL.md is in.) It holds the engine (`scripts/`, `lib/`, `designs/`, `fonts/`), the guides
@@ -23,50 +24,38 @@ Most people using this are not technical. They never type a command, open a YAML
   think. Ask a few questions at a time, never a form.
 - **Their time matters.** Do the analysis and checks yourself; come back with choices, not homework.
 
-## Where their files live
+## What to do
 
-- **Cowork (main use):** their CV lives in a folder on their computer, so it's still there next time. Any folder
-  works: use the one Cowork already has; if it has none, ask them to pick any folder (Documents is fine).
-  `new_workspace.py` sets it up (in the folder if it's empty, otherwise in a `CV` folder inside it) and
-  `status.py` finds it again in later sessions. Run the scripts from inside the CV folder. Their finished PDFs
-  are in its `CVs/` folder: the only place they need to look.
-- **Plain chat:** no folder. Their **CV pack** (`CV pack.zip`, attached or in the Project) holds everything: read
-  [chat.md](references/chat.md) first.
-- **Claude Code:** same as Cowork, the working folder is their CV folder.
+1. **Look for a saved CV**: `python3 <skill>/scripts/status.py` in the folder Cowork has, if any (it also finds
+   a `CV` folder inside it), or a `CV pack.zip` they attached (chat: [chat.md](references/chat.md)).
+2. **No saved CV → the quick path, always the default**: their current CV + the offer → a tailored CV in a few
+   minutes, a few optional questions, and a yes/no on keeping their info. [quick.md](references/quick.md).
+   Don't propose the longer setup first.
+3. **A saved CV → tailor from it**: [apply.md](references/apply.md). It gets better with what they've saved
+   (answers, wording, their design).
+4. **Improvements, only when they want them** (they ask, or you offer one in a line after a CV): each makes their
+   CVs better, none is required, any order.
 
-## Every session, first
-
-```bash
-python3 <skill>/scripts/setup.py        # installs what's missing, prints READY (quote paths: they may contain spaces)
-python3 <skill>/scripts/status.py       # in their folder: where are we?
-```
-
-status.py combines automatic checks (master complete, design stress-tested, offers per target, every base CV
-building without warnings…) with the person's recorded confirmations, and prints the current step, what's missing
-and the next action. **Trust it over your memory of earlier sessions**, and run it again before telling the person
-a step is finished: a step is finished only when status.py says so. Tell them where they are in one plain
-sentence ("We're at step 2 of 5, your design: next, I check it holds up with different content.").
-
-| Step | Guide |
+| Improvement | Guide |
 |---|---|
-| **1. Onboarding**: their files, master file, interview | [onboarding.md](references/onboarding.md) |
-| **2. Design**: recreate their CV design, or pick a starter | [design.md](references/design.md) + [design-pitfalls.md](references/design-pitfalls.md) |
-| **3. Target jobs**: define 2–4 job types with them | [targets.md](references/targets.md) |
-| **4. Base CVs**: one finished CV per target | [profiles.md](references/profiles.md) |
-| **5. Apply**: a job offer (usually a link) → tailored CV (+ short note) | [apply.md](references/apply.md) |
+| Their story in depth: role-by-role questions, numbers, own words | [onboarding.md](references/onboarding.md) |
+| Their own design, recreated exactly (instead of a starter) | [design.md](references/design.md) + [design-pitfalls.md](references/design-pitfalls.md) |
+| The jobs they target, from real offers | [targets.md](references/targets.md) |
+| A finished base CV per target | [profiles.md](references/profiles.md) |
 
-**Confirmations** are what no script can see ("the recreation looks like my CV"). Record one only right after the
-person said it, with their words: `python3 <skill>/scripts/status.py --confirm <key> "their words"`. Never record
-one on their behalf, from an earlier session, or because it "seems fine". The script refuses a step's sign-off
-while that step has failing checks or an earlier step isn't done: fix what it lists, don't work around it.
-`content/progress.yaml` is written only by status.py and stress_test.py; don't edit it.
+In a saved CV folder, `status.py` shows what's done and what's next for each improvement; trust it over your
+memory of earlier sessions. **Confirmations** are what no script can see ("the recreation looks like my CV"):
+record one only right after the person said it, with their words:
+`python3 <skill>/scripts/status.py --confirm <key> "their words"`. Never record one on their behalf.
+`content/progress.yaml` is written only by status.py and stress_test.py.
+
+Where files live: Cowork → their folder (any folder; their PDFs end up in its `CVs/` folder). Chat → their CV
+pack. Claude Code → the working folder. Not saving → a scratch folder (`new_workspace.py --temp`) for this
+session only. Run the scripts from inside the CV folder; first, once per session:
+`python3 <skill>/scripts/setup.py` (prints READY; quote paths, they may contain spaces).
 
 Always: [writing-rules.md](references/writing-rules.md) for every word that goes on a CV, and
 [feedback.md](references/feedback.md) every time the person corrects or prefers something.
-
-If they send a job offer before the setup is done (common: "here's a link, make my CV"), say in one line that a
-short setup makes every future CV better, then do the minimum earlier steps quickly, with their current CV. Don't
-refuse, and don't skip the master file: a tailored CV without it is a one-off, not a system.
 
 ## Non-negotiable rules
 
@@ -75,12 +64,14 @@ refuse, and don't skip the master file: a tailored CV without it is a one-off, n
    a draft is printed.
 2. **The person's words win.** Keep their phrasing as variants (`verbatim: true`); only trim to fit. Never delete a
    variant: add new ones. In their language, fix grammar/spelling only.
-3. **Every warning is a defect.** `build.py` exits with code 2 when it prints ⚠. Fix the content or the design
-   until there are none (or the person explicitly accepts one, recorded in `content/rules.md`).
+3. **Every warning is a defect.** `build.py` exits with code 2 when it prints ⚠: fix the content or the design
+   until there are none. Notes (ℹ "little content") are not defects: never pad or invent to silence them; ask
+   once if they have more to add.
 4. **Look at the result.** After every build, look at `.build/preview.png` (and, for designs, the stress-test
    sheet) with your own eyes: scripts can't see contrast, balance or ugliness.
-5. **Offer choices before changing their content.** For wording, give 2–3 options and let them pick. For a change
-   to their design, show before/after.
+5. **Decide the small things, ask about the big ones.** Choose the wording on a CV yourself, from their own
+   words, and say they can ask for another version. Ask before changing what they saved (their wording in
+   master, their design): show before/after.
 6. **Privacy.** Their data stays in their folder (or their CV pack). Never copy it into the skill folder, never
    send it anywhere else, never use it as an example.
 7. **Their own rules** live in `content/rules.md` and override the defaults in these guides.
@@ -91,7 +82,7 @@ refuse, and don't skip the master file: a tailored CV without it is a one-off, n
 python3 <skill>/scripts/setup.py                                         # once per session
 python3 <skill>/scripts/status.py [--fast]                               # where are we?
 python3 <skill>/scripts/status.py --confirm <key> "the person's words"   # record a confirmation
-python3 <skill>/scripts/new_workspace.py                                 # turn the current folder into a CV folder
+python3 <skill>/scripts/new_workspace.py [--temp]                        # set up a CV folder here (--temp: scratch, not kept)
 python3 <skill>/scripts/overview.py                                      # content/OVERVIEW.md: plain view of master + targets
 python3 <skill>/scripts/extract_design.py sources/<old_cv>.pdf           # measure their current design
 python3 <skill>/scripts/use_design.py classic|sidebar|banner             # or start from a starter design
@@ -105,7 +96,7 @@ python3 <skill>/scripts/pack.py export                                   # their
 Reference: [data contract](references/data-contract.md) (what a design receives) · options at the top of
 `<skill>/scripts/build.py`.
 
-## Finishing each step
+## Finishing
 
-End every step with, in plain words: what was done, what they should look at (show it), where they are now
-(from status.py) and what's next. If they also use plain chats, refresh their CV pack when something changed.
+End with, in plain words: what was done, what they should look at (show it), and at most one suggestion. If they
+keep a CV pack (chat), give them the new one when something changed.

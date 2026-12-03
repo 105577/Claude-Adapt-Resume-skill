@@ -43,6 +43,7 @@ Output: <workspace>/CVs/<template_name>.pdf, or for an application
 A PNG preview is written to .build/preview.png. After the build, scripts/layout_check.py measures the
 real PDF (wrapped bullets, widows, empty bottom, overflow, overlaps).
 Every warning (⚠) is a defect: fix it before sending. Exit code 2 when there are warnings.
+Notes (ℹ) say the page holds little content: add more only if it's true and relevant, never pad.
 """
 import json, pathlib, re, shutil, sys
 sys.dont_write_bytecode = True          # the skill folder may be read-only
@@ -52,6 +53,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent   # the skill folder (engi
 sys.path.insert(0, str(ROOT / "scripts"))
 import layout_check, pdf  # noqa: E402
 WARN = []
+NOTES = []   # "little content" findings: shown, but never a defect (never pad or invent to silence them)
 
 MONTHS = {
     "en": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
@@ -367,7 +369,8 @@ def readability_checks(data):
     for e in data["education"]:
         words += len(" ".join([e["degree"]] + e["details"]).split())
     if words < B["min_main_words"]:
-        WARN.append(f"main column has {words} words (min {B['min_main_words']}) — page will look empty, add relevant content")
+        NOTES.append(f"main column has {words} words (this design looks full from ~{B['min_main_words']}): if the person "
+                     "has more true, relevant content, add it; never pad")
     if words > B["max_main_words"]:
         WARN.append(f"main column has {words} words (max {B['max_main_words']}) — cut the least relevant content")
     n_tools = sum(len(g["items"]) for g in data["tools"])
@@ -375,7 +378,7 @@ def readability_checks(data):
         WARN.append(f"{n_tools} tools listed (max {B['max_tools']}) — keep only those relevant to the offer")
     side = len(data["skills"]) + n_tools + len(data["certifications"]) + len(data["interests"])
     if side < B["min_sidebar_items"]:
-        WARN.append(f"sidebar has {side} items (min {B['min_sidebar_items']}) — it will look empty")
+        NOTES.append(f"sidebar has {side} items (looks full from ~{B['min_sidebar_items']}): add more only if true and relevant")
     data["_stats"] = {"main_words": words, "tools": n_tools}
 
 
@@ -480,6 +483,8 @@ def main():
     preview = pdf.png(out, work(ws) / "preview.png", dpi=70)
     print(f"✓ {shown(out, ws)}  ({pages or '?'} page(s), {data['_stats']['main_words']} words, {data['_stats']['tools']} tools)"
           f"  preview: {preview}")
+    for n in NOTES:
+        print("  ℹ", n)
     for w in WARN:
         print("  ⚠", w)
     sys.exit(2 if WARN else 0)

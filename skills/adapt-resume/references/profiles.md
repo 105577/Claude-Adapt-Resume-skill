@@ -1,5 +1,7 @@
 # Step 4: Base profiles (one base CV per target)
 
+An improvement, never a prerequisite: needs target jobs (targets.md).
+
 Goal: for each target in `content/targets.yaml`, a profile `profiles/<target-id>.yaml` that builds a finished,
 warning-free one-page CV in their design. Applications start from these and change only what an offer needs.
 

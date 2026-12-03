@@ -1,5 +1,8 @@
 # Step 2: Design (recreate their CV in code, or choose a starter)
 
+An improvement, never a prerequisite: quick CVs use the closest starter design. Do this when they want their
+own design kept exactly.
+
 Goal: `template/cv.typ` is **their** CV design, written in Typst, that reads the build data
 ([data contract](data-contract.md)) and passes every check with any content. From then on,
 only the content changes per application; the design stays theirs.
