@@ -1,0 +1,19 @@
+{
+  "name": "adapt-resume",
+  "displayName": "Adapt Resume",
+  "version": "1.0.0",
+  "description": "Turn a job offer link into a one-page CV tailored to it, in your own CV design and your own words. Guided setup, automatic quality checks, no technical skills needed.",
+  "author": {
+    "name": "105577"
+  },
+  "homepage": "https://github.com/105577/Claude-Adapt-Resume-skill",
+  "repository": "https://github.com/105577/Claude-Adapt-Resume-skill",
+  "license": "MIT",
+  "keywords": [
+    "cv",
+    "resume",
+    "job application",
+    "career",
+    "ats"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "name": "adapt-resume",
+  "owner": { "name": "105577" },
+  "description": "Adapt Resume: tailored one-page CVs from a job offer link, in your own design.",
+  "plugins": [
+    {
+      "name": "adapt-resume",
+      "source": "./",
+      "description": "Turn a job offer link into a one-page CV tailored to it, in your own CV design and your own words. Guided setup, automatic quality checks, no technical skills needed.",
+      "category": "productivity"
+    }
+  ]
+}

@@ -1,54 +1,58 @@
-# Adapt resume: instructions for Claude
+# Adapt Resume: notes for maintainers
 
-This repository is a CV system: it recreates a person's own CV design in Typst, keeps everything they've done
-in one master file, and builds a one-page CV tailored to each job offer, with automatic quality checks.
+This repository is a Claude **plugin marketplace** holding one plugin, `adapt-resume`, at the repository root
+(`.claude-plugin/marketplace.json` → `"source": "./"`, `.claude-plugin/plugin.json`). Users add it in Claude
+(Customize → Plugins → Add marketplace `105577/Claude-Adapt-Resume-skill`) and use it in **Cowork** (main) and in
+**chat**. Users are mostly non-technical: they never run a command themselves.
 
-**For any CV work, use the `adapt-resume` skill** (`.claude/skills/adapt-resume/SKILL.md`). It checks where the
-person is (onboarding → design → target jobs → base profiles → applications) with `python3 scripts/status.py`
-and loads the right guide.
+To work on a real CV, don't use this repository: install the plugin and open your own CV folder in Cowork
+(or in Claude Code: `claude --plugin-dir <this repo>` from your CV folder).
 
 ## Layout
 
-| Path | What | Who edits it |
-|---|---|---|
-| `content/`, `profiles/`, `applications/`, `template/`, `sources/`, `assets/`, `fonts/` (root) | **The person's workspace**: master, targets, settings, rules, base CVs, applications, their design | Claude, with the person |
-| `CVs/` | Outputs only (PDFs + `note.txt`). Never put working files there. | build.py |
-| `content/progress.yaml` | Step progress and the person's confirmations | `status.py --confirm`, `stress_test.py` only |
-| `content/rules.md` | The person's own rules: **read it first; it overrides the defaults** | Claude, from their feedback |
-| `scripts/` | Engine: build, layout/ATS checks, design extraction, comparison, stress test | maintainers |
-| `lib/cv.typ`, `docs/data-contract.md` | What every design receives, and shared Typst helpers | maintainers |
-| `designs/` | Starter designs (for people without a usable design) | maintainers |
-| `examples/demo/` | A complete made-up person (Camille Laurent), the reference for "what good looks like" | maintainers |
-| `skeleton/` | Empty workspace copied by `scripts/new_workspace.py` | maintainers |
+| Path | What |
+|---|---|
+| `skills/adapt-resume/SKILL.md` | Entry point Claude loads; `references/*.md`: one guide per step + chat, writing, feedback, design pitfalls, data contract |
+| `skills/adapt-resume/scripts/` | Engine. `setup.py` (pip install + smoke test), `status.py` (progress), `build.py`, `layout_check.py`, `ats_check.py`, `stress_test.py`, `extract_design.py`, `compare.py`, `pack.py` (chat pack), `new_workspace.py`, `use_design.py`, `overview.py`, `pdf.py` (PyMuPDF helpers) |
+| `skills/adapt-resume/lib/cv.typ`, `designs/`, `fonts/` | Shared Typst helpers, starter designs, OFL fonts |
+| `skills/adapt-resume/skeleton/` | Empty workspace copied by `new_workspace.py` |
+| `skills/adapt-resume/examples/demo/` | A complete made-up person (Camille Laurent): the reference for "what good looks like" |
 
-The person's workspace is at the repository root; the engine never depends on it. Never copy their data into
-`examples/`, `skeleton/`, `designs/`, `lib/` or `docs/`.
+## How the engine runs (keep it that way)
 
-## Hard rules
-- Never invent facts, numbers, titles, tools or skills. New claims → master with `status: draft` → ask.
-- The person's wording wins; never delete a variant in master.
-- Every ⚠ from `build.py` is a defect: fix it (exit code 2 means warnings). Then look at `build/preview.png`.
-- The repository holds personal data: it must be **private**.
-- Designs follow `docs/data-contract.md` (ATS reading order, background-only decoration, no justification,
-  unbreakable jobs, fr spacing, intact contacts, auto-contrast).
+- **The skill folder is read-only** at runtime (chat copies it into a sandbox; Cowork may too). Scripts never
+  write there: all output goes to the person's workspace (`CVs/`, hidden `.build/`). `sys.dont_write_bytecode`.
+- **The workspace is anywhere**: the folder holding `content/master.yaml`, found from the paths given (or the
+  current folder). Paths may contain spaces.
+- **Python packages only** (`typst`, `pyyaml`, `pillow`, `pymupdf`), installed by `setup.py`. No system tools
+  (no poppler): PDF reading and rendering go through `scripts/pdf.py`.
+- **Typst root** = `<workspace>/.build/typst/`, staged by `build.render()` (lib, design folder, assets, photo,
+  data). Designs import `"/lib/cv.typ"`.
+- Guides call the skill folder `<skill>`; SKILL.md maps it to `${CLAUDE_SKILL_DIR}`.
 
-## Commands
+## Testing a change (all must pass)
+
 ```bash
-python3 scripts/status.py                                  # where are we? first, every session
-python3 scripts/check_setup.py
-python3 scripts/build.py profiles/<x>.yaml                 # or applications/<folder>/variant.yaml
-python3 scripts/ats_check.py <pdf> [--job applications/<folder>/job.md]
-python3 scripts/stress_test.py profiles/<x>.yaml           # after any design change
-python3 scripts/overview.py                                # content/OVERVIEW.md
+S=skills/adapt-resume
+python3 $S/scripts/build.py $S/examples/demo/profiles/growth-marketing.yaml
+python3 $S/scripts/build.py $S/examples/demo/profiles/marketing-ops.yaml
+python3 $S/scripts/build.py $S/examples/demo/applications/2026-12-fieldnote-growth-marketer/variant.yaml
+for d in classic sidebar banner; do python3 $S/scripts/stress_test.py $S/examples/demo/profiles/growth-marketing.yaml --design $d; done
+python3 $S/scripts/stress_test.py $S/examples/demo/profiles/growth-marketing.yaml   # refreshes the demo's design fingerprint
+python3 $S/scripts/status.py $S/examples/demo                                       # every step done
+claude plugin validate . && claude plugin validate .claude-plugin/marketplace.json
 ```
-Try everything on the demo: `python3 scripts/build.py examples/demo/profiles/growth-marketing.yaml`.
+Also test from a folder **outside** the repository, with the skill copied elsewhere (see `tests/e2e.sh`).
+Regenerate a starter preview: build the demo with `--design <name>`, copy `.build/preview.png` (in the demo
+folder) to `designs/<name>/preview.png`.
 
-## Maintaining the engine
-- After changing `scripts/`, `lib/` or `designs/`: build all demo profiles and the demo application, and run
-  `stress_test.py` on the demo with each starter design (`--design classic|sidebar|banner`). All must pass.
-  Then `stress_test.py examples/demo/profiles/growth-marketing.yaml` (the demo's own design, to refresh its
-  recorded fingerprint) and `status.py examples/demo`: every step must show done.
-- Regenerate the starter previews: `python3 scripts/build.py examples/demo/profiles/growth-marketing.yaml --design <name>`,
-  then copy `build/preview.png` to `designs/<name>/preview.png`.
-- A new lesson about layout or design goes into `.claude/skills/adapt-resume/references/design-pitfalls.md`
-  (symptom → fix → how it's checked), and into a check when it can be automated.
+## Releasing
+
+Bump `version` in `.claude-plugin/plugin.json` for every change users should get: users stay on a version until
+it changes. A new lesson about layout goes into `references/design-pitfalls.md` (symptom → fix → check), and into
+a check when it can be automated.
+
+## Rules
+
+- No personal data anywhere in this repository (the demo is fictional). The author is "105577".
+- Never invent facts in examples; keep the demo consistent with its master file.
