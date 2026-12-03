@@ -62,7 +62,11 @@ git remote add upstream <this repository's URL>
 git pull upstream main
 ```
 
-## Fonts and license
+## License
 
-Starter designs use Poppins, Inter and Source Serif 4 (SIL Open Font License, see `fonts/*/OFL.txt`).
-When your design uses your own fonts, they stay in your private copy. See `LICENSE` for this project's license.
+[PolyForm Noncommercial 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0): free to use, modify
+and share for personal and other noncommercial purposes, including your own job search. Any commercial use (selling it,
+offering it as a paid service, building it into a product) needs permission from the author. See `LICENSE`.
+
+Starter designs use Poppins, Inter and Source Serif 4, each under its own SIL Open Font License (`fonts/*/OFL.txt`).
+When your design uses your own fonts, they stay in your private copy.
