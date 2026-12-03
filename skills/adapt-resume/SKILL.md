@@ -25,10 +25,11 @@ Most people using this are not technical. They never type a command, open a YAML
 
 ## Where their files live
 
-- **Cowork (main use):** the folder they opened is their CV folder; everything about them lives there and
-  nowhere else: `content/`, `profiles/`, `applications/`, `template/`, `sources/`, `assets/`, and `CVs/` (their
-  finished PDFs: the only folder they need to look at). Run the scripts from inside that folder. No folder open?
-  Ask them to create an empty one (e.g. "My CV" in Documents) and open it in Cowork.
+- **Cowork (main use):** their CV lives in a folder on their computer, so it's still there next time. Any folder
+  works: use the one Cowork already has; if it has none, ask them to pick any folder (Documents is fine).
+  `new_workspace.py` sets it up (in the folder if it's empty, otherwise in a `CV` folder inside it) and
+  `status.py` finds it again in later sessions. Run the scripts from inside the CV folder. Their finished PDFs
+  are in its `CVs/` folder: the only place they need to look.
 - **Plain chat:** no folder. Their **CV pack** (`CV pack.zip`, attached or in the Project) holds everything: read
   [chat.md](references/chat.md) first.
 - **Claude Code:** same as Cowork, the working folder is their CV folder.

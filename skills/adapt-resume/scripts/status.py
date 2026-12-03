@@ -236,7 +236,7 @@ def main():
         key, note = (sys.argv[i + 1:i + 3] + [""])[:2]
         args = [a for a in args if a not in (key, note)]
     ws = pathlib.Path(args[0] if args else ".").resolve()
-    for d in [ws] + list(ws.parents):       # a sub-folder of the workspace works too
+    for d in [ws] + list(ws.parents) + [ws / "CV"]:   # inside the workspace, or the folder holding it
         if (d / "content" / "master.yaml").exists():
             ws = d
             break

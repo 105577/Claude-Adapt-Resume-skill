@@ -5,7 +5,7 @@
 #   FRESH=1 bash tests/e2e.sh    # in a fresh virtualenv: proves setup.py installs everything
 set -euo pipefail
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
-T="$(mktemp -d)/e2e test"; mkdir -p "$T/skills dir" "$T/Documents/My CV" "$T/fakebin" "$T/chat/work"
+T="$(mktemp -d)/e2e test"; mkdir -p "$T/skills dir" "$T/Documents" "$T/fakebin" "$T/chat/work"
 cp -r "$REPO/skills/adapt-resume" "$T/skills dir/"; SK="$T/skills dir/adapt-resume"; rm -rf "$SK/examples/demo/.build"
 PY=python3
 if [ "${FRESH:-}" = 1 ]; then python3 -m venv "$T/venv"; PY="$T/venv/bin/python"; fi
@@ -15,9 +15,11 @@ touch "$T/marker"; sleep 1
 ok() { echo "✓ $*"; }; fail() { echo "✗ $*"; exit 1; }
 run() { "$PY" "$SK/scripts/$@"; }
 
-cd "$T/Documents/My CV"
+cd "$T/Documents"; echo "not a CV" > "other file.txt"      # any folder, already holding other things
 out=$(run setup.py); grep -q READY <<<"$out" && ok "setup.py: READY" || { echo "$out"; fail setup; }
-run new_workspace.py >/dev/null && [ -f content/master.yaml ] && [ ! -e applications/.gitkeep ] && ok "new workspace" || fail "new workspace"
+run new_workspace.py >/dev/null && [ -f CV/content/master.yaml ] && [ ! -e CV/applications/.gitkeep ] && ok "new workspace (in CV/, other files untouched)" || fail "new workspace"
+out=$(run status.py --fast); grep -q "Documents/CV" <<<"$out" && ok "status finds CV/ from the folder above" || { echo "$out"; fail "status from parent"; }
+cd CV
 D="$SK/examples/demo"
 cp "$D/content/"{master,targets,settings}.yaml "$D/content/rules.md" content/; cp "$D/profiles/"*.yaml profiles/
 cp "$D/assets/photo.jpg" assets/; cp "$D/CVs/Growth-Marketing.pdf" "sources/old cv.pdf"
@@ -37,7 +39,7 @@ run build.py applications/2026-12-fieldnote-growth-marketer/variant.yaml >/dev/n
 run pack.py export >/dev/null && [ -f "CV pack.zip" ] && ok "pack export" || fail "pack export"
 
 cd "$T/chat/work"                 # a plain chat: empty sandbox, the pack attached
-run pack.py open "$T/Documents/My CV/CV pack.zip" >/dev/null && ok "pack open" || fail "pack open"
+run pack.py open "$T/Documents/CV/CV pack.zip" >/dev/null && ok "pack open" || fail "pack open"
 A=cv/applications/2026-12-lumen-marketing-ops-specialist
 printf 'extends: profiles/marketing-ops.yaml\ncompany: Lumen\n' > "$A/variant.yaml"
 run build.py "$A/variant.yaml" >/dev/null && [ -f cv/CVs/Applications/Lumen/Marketing-Ops_Lumen.pdf ] && ok "chat: tailored CV from the pack" || fail "chat: tailored CV from the pack"

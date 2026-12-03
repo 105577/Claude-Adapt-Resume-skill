@@ -1,14 +1,20 @@
 #!/usr/bin/env python3
-"""Turn a folder into the person's CV workspace (copies skeleton/; never overwrites a file).
+"""Create the person's CV workspace (copies skeleton/; never overwrites a file).
 
-    python3 <skill>/scripts/new_workspace.py              # the current folder (the one opened in Cowork)
+    python3 <skill>/scripts/new_workspace.py              # in the folder the person gave you (any folder)
     python3 <skill>/scripts/new_workspace.py "<folder>"
+
+Where: the folder itself if it's empty (or already a CV workspace); otherwise a "CV" folder inside it, so their
+other files stay untouched. status.py finds it either way.
 """
 import pathlib, shutil, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SKEL = ROOT / "skeleton"
 ws = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else ".").resolve()
+visible = [p for p in ws.iterdir() if not p.name.startswith(".")] if ws.is_dir() else []
+if visible and not (ws / "content" / "master.yaml").exists():
+    ws = ws / "CV"
 if ws == ROOT or ws.is_relative_to(ROOT / "skeleton") or ws.is_relative_to(ROOT / "scripts"):
     sys.exit("refused: the workspace must be the person's own folder, not the skill folder")
 made = []

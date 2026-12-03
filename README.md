@@ -9,46 +9,25 @@ then turns any job offer into a sharp one-page CV, in your own words. No technic
 
 *Three starter designs, shown with a made-up person. If you already have a CV you like, Claude recreates that one instead.*
 
-## Install (2 minutes)
+## Install
 
-1. In Claude (the desktop app or claude.ai), open **Customize → Plugins**.
-2. Choose **Add marketplace** and enter `105577/Claude-Adapt-Resume-skill`.
-3. Install **Adapt Resume**. It's saved to your account: it works in Cowork and in chat.
+In Claude (desktop app or claude.ai): **Customize → Plugins → Add marketplace**, enter
+`105577/Claude-Adapt-Resume-skill`, then install **Adapt Resume**. It works in Cowork and in chat.
 
-Tip: turn on **Sync automatically** for this marketplace to get improvements as they come out.
+## Use
 
-## First time: set up your CV (in Cowork, about an hour)
+In **Cowork**, say **"Help me with my CV"**, or just send a job offer link. Claude takes it from there:
+- **The first time**, it asks for your current CV and LinkedIn, asks you a few questions about each role, and
+  keeps your design (or lets you pick one above). It saves all this in a folder on your computer (any folder
+  you like) so you only do it once, and it remembers where you stopped.
+- **Then, for every job offer**, you get a one-page CV tailored to it, in your design, plus a short note on how
+  well you fit and, if you want, a short message to send with it.
 
-1. Create an empty folder on your computer, for example **My CV** in Documents.
-2. Open it in **Cowork** and say: **"Help me set up my CV."**
-3. Claude guides you through five steps and remembers where you are, even weeks later:
-   1. **Your story.** Give Claude your current CV and your LinkedIn (Profile → More → Save to PDF). It gathers
-      everything in one master file, then asks you questions role by role: what you did, real numbers, what was
-      yours vs the team's. It keeps your own words.
-   2. **Your design.** Claude recreates your CV's look, so it can rebuild it with different content. No CV you
-      like? Pick one of the designs above.
-   3. **The jobs you want.** Together you define 2–4 kinds of job, from real offers: what your CV must prove.
-   4. **Your base CVs.** One finished CV for each kind of job.
-   5. **Applications.** From then on, just send a link.
+Claude never invents anything: a new fact only goes on your CV once you've confirmed it. Every CV is checked
+automatically (one line per bullet, a full but uncrowded page, readable by the software recruiters use).
 
-Everything stays in your folder. Your finished CVs are in its **CVs** folder.
-
-## Every application after that
-
-Send a job offer link (or paste the offer). You get:
-- a one-page CV tailored to it, in your design: in **CVs → Applications → (Company)**;
-- a short analysis: how well you fit, what the offer asks and where your CV shows it, honest gaps;
-- if you want, a short note in your voice to send with it.
-
-Every CV is checked automatically: each bullet fits on one line, the page is full but not crowded, the text is
-readable, and applicant tracking systems (the software recruiters use) can read it in the right order. Claude
-never invents anything: a new fact only goes on your CV once you've confirmed it.
-
-## In chat
-
-Chat can't keep a folder between conversations, so Claude gives you a **CV pack** (one file holding your CV
-folder). Put it in a claude.ai **Project**, then send job offer links in that Project. When Claude gives you an
-updated pack, replace the old one. You can also do the whole setup in chat this way, but Cowork is easier.
+**In chat**, it works the same, but chat can't keep a folder, so Claude gives you a **CV pack** (one file
+holding your CV data). Keep it in a claude.ai Project and send job offer links there.
 
 ## Privacy
 

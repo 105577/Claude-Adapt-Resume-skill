@@ -6,11 +6,10 @@ fact confirmed by them. This file is the reason the system works: every later CV
 
 ## 1.1 Setup (5 min)
 
-1. **Their folder.** In Cowork, the folder they opened is their CV folder: everything about them lives there and
-   nowhere else. No folder open? Ask them to create an empty one (e.g. "My CV" in Documents) and open it in Cowork.
-   In a plain chat there's no folder: see [chat.md](chat.md).
-2. `python3 <skill>/scripts/setup.py` (prints READY), then, inside their folder,
-   `python3 <skill>/scripts/new_workspace.py`: creates `content/`, `profiles/`, `applications/`, `sources/`, `assets/`.
+1. **A folder.** Use the folder Cowork already has; if it has none, ask them to pick any folder (one sentence:
+   "so your CV is still here next time"). In a plain chat there's no folder: see [chat.md](chat.md).
+2. `python3 <skill>/scripts/setup.py` (prints READY), then, in that folder, `python3 <skill>/scripts/new_workspace.py`
+   (it uses the folder if empty, else creates `CV/` inside it, and prints where).
 3. Tell them in two sentences what's going to happen (the 5 steps) and that their data stays in this folder.
 4. Show them where this is going: the demo CV `<skill>/examples/demo/CVs/Growth-Marketing.pdf` (a made-up person).
 
