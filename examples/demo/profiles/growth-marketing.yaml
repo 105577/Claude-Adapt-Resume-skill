@@ -1,0 +1,33 @@
+# Target: growth-marketing (content/targets.yaml) — shows I bring pipeline. growth_* topics first.
+extends: profiles/_common.yaml
+template_name: Growth-Marketing
+headline: growth_marketing
+summary: growth_intro
+
+experience:
+  - id: parcelo
+    bullets: [growth_1, growth_2, growth_3]
+  - id: verdane
+    bullets: [growth_1, growth_2, ops_1]
+  - id: kanso
+    bullets: [growth_1, growth_2]
+
+other_roles:
+  - id: campus_radio
+    bullets: [growth_1, ops_1]
+
+skills:
+  - Growth marketing
+  - Paid acquisition
+  - Partnerships
+  - Marketing automation
+  - Data analysis
+
+tools:
+  - group: acquisition
+  - group: crm_automation
+    items: [HubSpot, Brevo, Lemlist, Zapier]
+  - group: data
+    items: [SQL, Looker Studio, Google Analytics 4]
+  - group: content
+    items: [Webflow, Figma]

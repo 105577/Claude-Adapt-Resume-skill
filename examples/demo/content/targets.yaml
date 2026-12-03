@@ -1,0 +1,58 @@
+# TARGET JOBS — defined with Claude in step 2, from the person's goals + 3–5 real offers per target.
+# Each target becomes one base profile in profiles/. Keep 2–4 targets: more means none is sharp.
+targets:
+  - id: growth-marketing
+    name: Growth Marketing (B2B SaaS)
+    titles_seen: [Growth Marketing Manager, Growth Marketer, Acquisition Manager, Demand Generation Manager]
+    seniority: "2–5 years, senior IC or first marketing hire"
+    where: "Paris or remote France"
+    lang: en                       # offers in English; FR offers → FR variant (lang: fr in the variant)
+    company_types: "Series A–C B2B SaaS, 30–300 people"
+    why: "I like owning a number. Pipeline is the clearest one."   # the person's own words
+    must_prove:                    # what a recruiter must get in 6 seconds
+      - "Brings pipeline, not just traffic (numbers on demos / pipeline)"
+      - "Runs paid acquisition with a real budget"
+      - "Measures and iterates (data background)"
+    keywords:
+      must: [growth, acquisition, pipeline, paid, Google Ads, LinkedIn Ads, HubSpot, B2B, SaaS]
+      nice: [partnerships, referral, content, SEO, CAC, attribution, A/B test]
+    evidence:                      # master topics that prove it
+      parcelo: [growth_1, growth_2, growth_3]
+      verdane: [growth_1, ops_1]
+      kanso: [growth_1]
+    gaps:                          # honest gaps + what to say about them
+      - { gap: "No SEO ownership", answer: "Worked with the agency's SEO lead at Kanso; ready to own it." }
+      - { gap: "No people management", answer: "Coordinated a team of 3 at Parcelo without formal reports." }
+    sample_offers:
+      - "applications/2026-12-fieldnote-growth-marketer/job.md"
+    headline: growth_marketing
+    summary: growth_intro
+    framing: "growth_* topics first; ops_* only for the data angle"
+    profile: profiles/growth-marketing.yaml
+
+  - id: marketing-ops
+    name: Marketing Ops / Marketing RevOps
+    titles_seen: [Marketing Operations Manager, Marketing Ops Specialist, CRM Manager]
+    seniority: "2–5 years"
+    where: "Paris or remote France"
+    lang: en
+    company_types: "B2B SaaS or scale-ups with a sales team"
+    why: "I enjoy building the system more than running the campaign."
+    must_prove:
+      - "Owns the CRM and lifecycle (HubSpot)"
+      - "Turns data into reporting people use"
+      - "Works hand in hand with sales"
+    keywords:
+      must: [marketing operations, HubSpot, CRM, lead scoring, lifecycle, reporting, dashboard, automation]
+      nice: [SQL, attribution, data quality, Zapier, Make, Salesforce]
+    evidence:
+      parcelo: [ops_1, ops_2, growth_1]
+      verdane: [ops_1, ops_2]
+      kanso: [ops_1]
+    gaps:
+      - { gap: "No Salesforce", answer: "HubSpot only; learnt Power BI and SQL on the job in 3 months." }
+    sample_offers: []
+    headline: marketing_ops
+    summary: ops_intro
+    framing: "ops_* topics first; growth_* only as business context"
+    profile: profiles/marketing-ops.yaml

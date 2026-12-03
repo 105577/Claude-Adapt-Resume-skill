@@ -1,0 +1,31 @@
+# =====================================================================
+# MASTER CV CONTENT — single source of truth. Filled in step 1 (onboarding).
+# Full example: examples/demo/content/master.yaml
+#
+#   Every fact, every title, every phrasing of every bullet (with its source).
+#   Never delete a variant: add new ones. status: used | draft (needs the person's OK) | avoid
+#   cv: false → kept for the record, never printed.  verbatim: true → the person's own words.
+# =====================================================================
+
+identity:
+  name: ""
+  email: ""
+  phone: ""
+  linkedin: ""            # linkedin.com/in/…  (without https://)
+  location: ""
+  # website: ""
+  # photo: assets/photo.jpg
+
+headlines: []        # - { id: growth_marketing, text: "Growth Marketing", src: [cv_2025] }
+summaries: []        # - { id: intro, src: [interview_2026_01_01], verbatim: true, text: "…" }
+experience: []       # see the demo: id, company, contract, start, end, location, titles, bullets (topics → variants)
+volunteering: []
+stories: []          # - { id: why_logistics, text: "…" }   (hooks for cover notes)
+other_experience_lines: []
+education: []
+skills: []           # - { text: "Data analysis", src: [cv_2025] }   (the person's own labels)
+tools: {}            # group_id: { label: "Data", items: [ { name: SQL, src: [cv_2025] } ] }
+certifications: []   # - { name: "…", issuer: "…", date: 2025-06, active: true }
+languages: []        # - { lang: English, level: "Fluent (C1)", fr: "Anglais - Courant (C1)" }
+interests: []        # - { text: "Running", fr: "Course à pied" }
+sources: {}          # cv_2025: "sources/CV_2025.pdf — last CV sent"

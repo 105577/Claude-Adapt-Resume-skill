@@ -1,0 +1,13 @@
+# Fieldnote — Growth Marketer · https://example.com/jobs/fieldnote-growth-marketer
+# Closest target: growth-marketing. Changes: job-title headline, HubSpot scoring line (they ask for it), Webflow/SEO kept.
+extends: profiles/growth-marketing.yaml
+company: Fieldnote
+headline: growth_marketer          # matches the job title (a headline Camille already uses)
+
+experience:
+  - id: parcelo
+    bullets: [growth_1, growth_2, ops_1]     # ops_1 = HubSpot lifecycle & scoring, asked in the offer
+  - id: verdane
+    bullets: [growth_1, growth_2, ops_1]
+  - id: kanso
+    bullets: [growth_1, growth_2]            # SEO is a nice-to-have

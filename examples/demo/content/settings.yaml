@@ -1,0 +1,11 @@
+# Per-person settings for the build. Everything is optional; defaults live in scripts/build.py.
+lang: en
+theme:                     # design-specific keys: see the top of template/cv.typ
+  accent: "#2F7D8C"
+  sidebar: "#E9F1F3"
+budget:                    # calibrated for template/cv.typ by scripts/stress_test.py (2026-12-03)
+  max_bullet_chars: 72
+  min_main_words: 200      # Camille has 3 years of experience: a slightly lighter page is fine
+  max_main_words: 320
+extra_banned_words: [ninja]      # added to the default filler list
+extra_keywords: [demand generation, MQL, SQL rate]   # extra vocabulary for ats_check --job

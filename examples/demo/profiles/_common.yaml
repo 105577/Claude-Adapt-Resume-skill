@@ -1,0 +1,24 @@
+# Shared defaults for all base profiles.
+lang: en
+
+education:
+  - id: rbs_msc
+    details: [thesis]
+    show_grade: true
+  - id: rbs_bachelor
+    details: [exchange]
+
+other_experience:
+  - Volunteer French tutor for refugees (2 years)
+  - Summer jobs in retail and in a parcel sorting centre (2019-2021)
+
+certifications:
+  - Marketing Hub Software
+  - Google Ads Search
+  - Google Analytics
+
+interests:
+  - Running (2 marathons)
+  - Film photography
+  - Cooking
+  - Economics podcasts

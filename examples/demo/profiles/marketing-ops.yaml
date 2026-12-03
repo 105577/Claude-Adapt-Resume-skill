@@ -1,0 +1,33 @@
+# Target: marketing-ops (content/targets.yaml) — shows I make marketing measurable. ops_* topics first.
+extends: profiles/_common.yaml
+template_name: Marketing-Ops
+headline: marketing_ops
+summary: ops_intro
+
+experience:
+  - id: parcelo
+    bullets: [ops_1, ops_2, growth_1]
+  - id: verdane
+    bullets: [ops_1, ops_2, growth_2]
+  - id: kanso
+    bullets: [ops_1, growth_1]
+
+other_roles:
+  - id: campus_radio
+    bullets: [ops_1, growth_1]
+
+skills:
+  - Marketing automation
+  - CRM
+  - Data analysis
+  - Growth marketing
+  - Project management
+
+tools:
+  - group: crm_automation
+  - group: data
+  - group: acquisition
+    items: [Google Ads, LinkedIn Ads]
+  - group: content
+    items: [Webflow, Figma]
+  - group: ai

@@ -1,0 +1,20 @@
+# TARGET JOBS — defined in step 3 with real offers. 2–4 targets; each becomes one base profile.
+# Full example: examples/demo/content/targets.yaml
+targets: []
+#  - id: growth-marketing
+#    name: Growth Marketing (B2B SaaS)
+#    titles_seen: [...]
+#    seniority: "..."
+#    where: "..."
+#    lang: en
+#    company_types: "..."
+#    why: "..."                       # the person's own words
+#    must_prove: [...]                # what a recruiter must get in 6 seconds
+#    keywords: {must: [...], nice: [...]}
+#    evidence: {role_id: [topics]}
+#    gaps: [{gap: "...", answer: "..."}]
+#    sample_offers: [applications/<folder>/job.md]
+#    headline: <headline id>
+#    summary: <summary id>
+#    framing: "..."
+#    profile: profiles/growth-marketing.yaml

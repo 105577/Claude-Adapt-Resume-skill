@@ -1,0 +1,7 @@
+# Per-person build settings. All optional; defaults in scripts/build.py and scripts/layout_check.py.
+lang: en
+theme: {}          # colours / font / paper for your design — keys are listed at the top of template/cv.typ
+budget: {}         # filled in step 2 from scripts/stress_test.py (max_bullet_chars, min/max_main_words…)
+# layout: {max_bottom_gap_mm: 25, widow_words: 2, min_font_pt: 6.5}
+# extra_banned_words: []
+# extra_keywords: []           # extra vocabulary for ats_check --job

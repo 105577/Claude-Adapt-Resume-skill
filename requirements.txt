@@ -1,0 +1,4 @@
+typst>=0.13
+pyyaml
+pillow
+pymupdf

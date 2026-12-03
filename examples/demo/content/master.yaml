@@ -1,0 +1,309 @@
+# =====================================================================
+# MASTER CV CONTENT — single source of truth (DEMO: Camille Laurent is a made-up person;
+# every company, school, number and contact detail below is fictional)
+# ---------------------------------------------------------------------
+# Edit wording HERE only. Profiles and applications pick from this file.
+#
+#   Each experience has:
+#     titles   – every title the person legitimately used for the role
+#     bullets  – grouped by TOPIC. Each topic keeps EVERY phrasing found in every
+#                source as a `variant`, so nothing is lost. A profile picks
+#                topic + variant (default = first variant in the CV language).
+#   Topic naming = framing: growth_* (shows I bring customers / pipeline),
+#                           ops_*    (shows I make marketing measurable and efficient).
+#   Variant flags: lang: fr · short: true (fits one line) · verbatim: true (the person's own words)
+#   status (per topic): used (confirmed) · draft (written by Claude, needs the person's OK) · avoid
+#   cv: false → kept for the record, never printed
+#   src: where it comes from (see `sources:` at the bottom)
+# =====================================================================
+
+identity:
+  name: Camille Laurent
+  email: camille.laurent@example.com
+  phone: "+33 6 00 00 00 00"
+  linkedin: linkedin.com/in/example-camille
+  location: Paris, France
+  photo: assets/photo.jpg            # optional; remove the line for a CV without photo
+
+# ---------------------------------------------------------------------
+headlines:
+  - { id: growth_marketing, text: "Growth Marketing",   src: [interview_2026_12_01] }
+  - { id: marketing_ops,    text: "Marketing Ops",      src: [interview_2026_12_01] }
+  - { id: growth_marketer,  text: "Growth Marketer",    src: [linkedin] }
+  - { id: marketing_data,   text: "Marketing & Data",   src: [cv_2025] }
+
+# ---------------------------------------------------------------------
+summaries:
+  - id: growth_intro
+    src: [interview_2026_12_01]
+    verbatim: true
+    text: >-
+      I grow B2B pipeline with paid, content and partnerships, and I measure everything. Three years
+      across a scale-up, a retail group and an agency taught me to tie marketing to revenue.
+  - id: ops_intro
+    src: [interview_2026_12_01]
+    verbatim: true
+    text: >-
+      I make marketing measurable. I started as an analyst, then ran growth at a B2B scale-up, so I
+      build the CRM, lead scoring and reporting that marketing and sales teams actually use.
+  - id: old_cv_intro
+    src: [cv_2025]
+    status: avoid            # Camille: "sounds like everyone else" (2026-12-01)
+    text: >-
+      Dynamic and passionate marketing professional with a proven track record of driving growth.
+
+# =====================================================================
+# EXPERIENCE (most recent first)
+# =====================================================================
+experience:
+  - id: parcelo
+    company: Parcelo
+    company_note: "B2B SaaS for parcel lockers, Series A, ~40 people."
+    contract: Full-time
+    contract_fr: CDI
+    start: 2025-03
+    end: present
+    location: Paris, France
+    titles:
+      - { text: "Growth Marketing Manager", default: true, src: [linkedin, cv_2025] }
+      - { text: "Growth Marketer", src: [interview_2026_12_01] }
+    bullets:
+      - topic: scope
+        tags: [growth, leadership]
+        status: used
+        variants:
+          - { text: "Owner of acquisition for France and Belgium, reporting to the CMO.", src: [linkedin], short: true }
+          - { text: "Responsable de l'acquisition France et Belgique, rattachée au CMO.", src: [cv_2025], lang: fr }
+      - topic: growth_1
+        tags: [growth, inbound]
+        status: used
+        note: "Team result (team of 3): keep 'with a team of 3' visible."
+        variants:
+          - { text: "Grew inbound demo requests from 40 to 110 a month with a team of 3.", src: [interview_2026_12_01], verbatim: true }
+          - { text: "Increased inbound demo requests by 175% in 12 months.", src: [cv_2025] }
+          - { text: "Demandes de démo inbound passées de 40 à 110 par mois, en équipe de 3.", src: [interview_2026_12_01], lang: fr }
+      - topic: growth_2
+        tags: [growth, paid]
+        status: used
+        variants:
+          - { text: "Ran Google and LinkedIn Ads (€25k a month), cutting CAC by 30%.", src: [interview_2026_12_01], short: true }
+          - { text: "Ran Google and LinkedIn Ads on a €25k monthly budget, cutting CAC by 30%.", src: [interview_2026_12_01] }
+          - { text: "Managed paid acquisition (Google Ads, LinkedIn Ads) with a €25k/month budget and reduced customer acquisition cost by 30% over two quarters.", src: [linkedin] }
+      - topic: growth_3
+        tags: [growth, partnerships]
+        status: used
+        variants:
+          - { text: "Launched the partner referral program: 18% of new pipeline in 2026.", src: [interview_2026_12_01], verbatim: true }
+      - topic: ops_1
+        tags: [ops, crm]
+        status: used
+        variants:
+          - { text: "Rebuilt HubSpot lifecycle and lead scoring with sales: MQL→SQL 12%→21%.", src: [interview_2026_12_01], short: true }
+          - { text: "Redesigned the HubSpot lead lifecycle and scoring model together with the sales team, raising the MQL-to-SQL rate from 12% to 21%.", src: [linkedin] }
+      - topic: ops_2
+        tags: [ops, data]
+        status: used
+        variants:
+          - { text: "Built the attribution dashboard used in every weekly marketing review.", src: [interview_2026_12_01] }
+      - topic: ai_content
+        tags: [ops, ai, content]
+        status: draft
+        src: [notion_export]
+        question: "Is 'half the time' measured, or an estimate? Which tool exactly?"
+        variants:
+          - { text: "Set up an AI-assisted content workflow that halved blog production time." }
+
+  - id: verdane
+    company: Verdane Retail Group
+    company_note: "Retail group, ~2,000 people."
+    contract: Full-time
+    contract_fr: CDI
+    start: 2023-09
+    end: 2025-02
+    location: Lyon, France
+    titles:
+      - { text: "Marketing Analyst", default: true, src: [linkedin, cv_2025] }
+      - { text: "CRM & Marketing Analyst", src: [cv_2025] }
+    bullets:
+      - topic: growth_1
+        tags: [growth, crm, data]
+        status: used
+        variants:
+          - { text: "Segmented 1.2M loyalty members, lifting email campaign revenue by 15%.", src: [cv_2025], short: true }
+      - topic: ops_1
+        tags: [ops, data]
+        status: used
+        variants:
+          - { text: "Automated weekly campaign reporting (SQL, Power BI), saving a day a week.", src: [interview_2026_12_01], verbatim: true }
+          - { text: "Automatisation du reporting hebdomadaire des campagnes (SQL, Power BI).", src: [cv_2025], lang: fr }
+      - topic: ops_2
+        tags: [ops, crm]
+        status: used
+        variants:
+          - { text: "Cleaned the CRM database: duplicates down from 9% to under 1%.", src: [cv_2025] }
+      - topic: growth_2
+        tags: [growth, email, data]
+        status: used
+        variants:
+          - { text: "A/B tested 40+ email campaigns; the winners became the team standard.", src: [interview_2026_12_01], short: true }
+          - { text: "A/B tested 40+ email campaigns; the winning rules became the team standard.", src: [interview_2026_12_01] }
+
+  - id: kanso
+    company: Studio Kanso
+    company_note: "Content agency, 12 people."
+    contract: Internship
+    contract_fr: Stage
+    start: 2023-01
+    end: 2023-06
+    location: Lyon, France
+    titles:
+      - { text: "Marketing Intern", default: true, src: [linkedin] }
+      - { text: "Social Media & Content Intern", src: [cv_2025] }
+    bullets:
+      - topic: growth_1
+        tags: [growth, content, social]
+        status: used
+        variants:
+          - { text: "Ran social media for 6 B2B clients; grew one LinkedIn page from 2k to 9k.", src: [cv_2025] }
+      - topic: ops_1
+        tags: [ops]
+        status: used
+        variants:
+          - { text: "Created the client reporting template now used for every account.", src: [cv_2025] }
+      - topic: growth_2
+        tags: [growth, content, seo]
+        status: used
+        variants:
+          - { text: "Wrote 30+ SEO articles for clients, 4 of them on Google's first page.", src: [cv_2025] }
+
+volunteering:
+  - id: campus_radio
+    org: Campus Radio Lyon
+    start: 2021-09
+    end: 2023-06
+    location: Lyon, France
+    titles:
+      - { text: "Head of Partnerships", default: true, src: [linkedin] }
+    bullets:
+      - topic: growth_1
+        tags: [growth, sales]
+        status: used
+        variants:
+          - { text: "Signed 12 local sponsors, funding the station's yearly budget.", src: [linkedin] }
+      - topic: ops_1
+        tags: [ops, crm]
+        status: used
+        variants:
+          - { text: "Built the sponsor CRM in Airtable and a yearly report sent to every partner.", src: [linkedin] }
+
+# Stories: personal, company-specific hooks for cover notes (never CV bullets).
+stories:
+  - id: sorting_centre
+    text: "Spent a summer job in a parcel sorting centre: saw first-hand how much a missed delivery costs."
+
+other_experience_lines:
+  - { text: "Volunteer French tutor for refugees (2 years)", src: [linkedin] }
+  - { text: "Summer jobs in retail and in a parcel sorting centre (2019-2021)", src: [interview_2026_12_01] }
+
+# =====================================================================
+education:
+  - id: rbs_msc
+    school: Rhône Business School
+    degree: "MSc in Digital Marketing & Data"
+    specialization: "Marketing analytics"
+    location: Lyon, France
+    start: 2021-09
+    end: 2023-07
+    grade: "Graduated with distinction"
+    details:
+      - topic: thesis
+        variants:
+          - { text: "Master thesis: attribution models for B2B SaaS with long sales cycles.", src: [linkedin] }
+  - id: rbs_bachelor
+    school: Rhône Business School
+    degree: "Bachelor in Management"
+    location: Lyon, France
+    start: 2018-09
+    end: 2021-07
+    details:
+      - topic: exchange
+        variants:
+          - { text: "Exchange semester in Montréal, Canada.", src: [cv_2025] }
+  - id: highschool
+    school: Lycée (example)
+    degree: "Baccalauréat"
+    start: 2018
+    end: 2018
+    cv: false
+
+# =====================================================================
+skills:                       # the person's own simple labels: pick 5–6 per CV
+  - { text: "Growth marketing",      src: [linkedin] }
+  - { text: "Paid acquisition",      src: [cv_2025] }
+  - { text: "Marketing automation",  src: [cv_2025] }
+  - { text: "CRM",                   src: [cv_2025] }
+  - { text: "Data analysis",         src: [cv_2025] }
+  - { text: "Content strategy",      src: [linkedin] }
+  - { text: "Partnerships",          src: [interview_2026_12_01] }
+  - { text: "Project management",    src: [cv_2025] }
+
+tools:
+  acquisition:
+    label: "Acquisition"
+    items:
+      - { name: Google Ads,   src: [cv_2025] }
+      - { name: LinkedIn Ads, src: [cv_2025] }
+      - { name: Meta Ads,     src: [cv_2025] }
+      - { name: Semrush,      src: [linkedin] }
+  crm_automation:
+    label: "CRM & automation"
+    items:
+      - { name: HubSpot,  src: [cv_2025] }
+      - { name: Brevo,    src: [cv_2025] }
+      - { name: Zapier,   src: [interview_2026_12_01] }
+      - { name: Make,     src: [interview_2026_12_01] }
+      - { name: Lemlist,  src: [interview_2026_12_01] }
+      - { name: Airtable, src: [linkedin] }
+  data:
+    label: "Data"
+    items:
+      - { name: SQL,                 src: [cv_2025] }
+      - { name: Looker Studio,       src: [interview_2026_12_01] }
+      - { name: Power BI,            src: [cv_2025] }
+      - { name: Google Analytics 4,  src: [cv_2025] }
+      - { name: Excel,               src: [cv_2025] }
+  content:
+    label: "Content & web"
+    items:
+      - { name: Webflow,   src: [linkedin] }
+      - { name: WordPress, src: [cv_2025] }
+      - { name: Figma,     src: [cv_2025] }
+      - { name: Canva,     src: [cv_2025], cv: false }    # Camille: "everyone uses it, don't list it"
+  ai:
+    label: "AI"
+    items:
+      - { name: Claude,  src: [interview_2026_12_01] }
+      - { name: ChatGPT, src: [interview_2026_12_01] }
+
+certifications:
+  - { name: "Marketing Hub Software", issuer: HubSpot Academy, date: 2025-06, active: true }
+  - { name: "Google Ads Search", issuer: Google, date: 2025-01, active: true }
+  - { name: "Google Analytics", issuer: Google, date: 2024-03, active: true }
+
+languages:
+  - { lang: French,  level: "Native",      fr: "Français - Langue maternelle" }
+  - { lang: English, level: "Fluent (C1)", fr: "Anglais - Courant (C1)" }
+  - { lang: Italian, level: "Basic (A2)",  fr: "Italien - Notions (A2)" }
+
+interests:
+  - { text: "Running (2 marathons)", fr: "Course à pied (2 marathons)" }
+  - { text: "Film photography",      fr: "Photographie argentique" }
+  - { text: "Cooking",               fr: "Cuisine" }
+  - { text: "Economics podcasts",    fr: "Podcasts d'économie" }
+
+# =====================================================================
+sources:
+  cv_2025: "sources/CV_2025.pdf — last CV sent (EN + FR versions)"
+  linkedin: "sources/LinkedIn_profile.pdf — LinkedIn 'Save to PDF', 2026-11"
+  notion_export: "sources/notion_parcelo_notes.md — work notes (drafts only, unconfirmed)"
+  interview_2026_12_01: "Onboarding interview with Claude, 2026-12-01 (answers confirmed by Camille)"
