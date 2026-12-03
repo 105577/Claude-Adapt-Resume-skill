@@ -13,7 +13,7 @@ To work on a real CV, don't use this repository: install the plugin and open you
 | Path | What |
 |---|---|
 | `skills/adapt-resume/SKILL.md` | Entry point Claude loads; `references/*.md`: one guide per step + chat, writing, feedback, design pitfalls, data contract |
-| `skills/adapt-resume/scripts/` | Engine. `setup.py` (pip install + smoke test), `status.py` (progress), `build.py`, `layout_check.py`, `ats_check.py`, `stress_test.py`, `extract_design.py`, `compare.py`, `pack.py` (chat pack), `new_workspace.py`, `use_design.py`, `overview.py`, `pdf.py` (PyMuPDF helpers) |
+| `skills/adapt-resume/scripts/` | Engine. `setup.py` (pip install + smoke test), `status.py` (progress), `brief.py` (lasting memory, read before every CV), `build.py`, `layout_check.py`, `ats_check.py`, `stress_test.py`, `extract_design.py`, `compare.py`, `pack.py` (chat pack), `new_workspace.py`, `use_design.py`, `overview.py`, `pdf.py` (PyMuPDF helpers) |
 | `skills/adapt-resume/lib/cv.typ`, `designs/`, `fonts/` | Shared Typst helpers, starter designs, OFL fonts |
 | `skills/adapt-resume/skeleton/` | Empty workspace copied by `new_workspace.py` |
 | `skills/adapt-resume/examples/demo/` | A complete made-up person (Camille Laurent): the reference for "what good looks like" |
@@ -29,6 +29,10 @@ To work on a real CV, don't use this repository: install the plugin and open you
 - **Typst root** = `<workspace>/.build/typst/`, staged by `build.render()` (lib, design folder, assets, photo,
   data). Designs import `"/lib/cv.typ"`.
 - Guides call the skill folder `<skill>`; SKILL.md maps it to `${CLAUDE_SKILL_DIR}`.
+- **Lasting memory lives in files, never in the conversation** (SKILL.md rule 8): `content/master.yaml` (facts),
+  `content/memory.md` (job search, context, what not to claim, open questions), `content/rules.md` (preferences),
+  `targets.yaml`, `applications/`. `brief.py` prints all of it and runs before every CV.
+- "Little content" is a note (ℹ) on quick CVs (no `confirmed.interview_done`) and a warning (⚠) after the interview.
 
 ## Testing a change (all must pass)
 

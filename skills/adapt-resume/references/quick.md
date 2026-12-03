@@ -23,6 +23,11 @@ Read both, then ask **at most 4 short questions in one message**, only ones whos
 
 Say they can skip any question. If they don't answer, go on with what you have: never block.
 
+Write down what you learn as you learn it (rule 8 in SKILL.md), in the workspace of step 3: what they're looking
+for (the offer itself says a lot: role, level, place, language) → `content/memory.md`, "Job search"; a "no, I
+haven't used it" → "Not to claim"; facts → master. Even when nothing is kept after the session, the files are
+what you work from, not the conversation.
+
 ## 3. Build it
 
 1. **Where to work.**
@@ -40,10 +45,10 @@ Say they can skip any question. If they don't answer, go on with what you have: 
 4. **The CV for this offer**: `applications/<YYYY-MM>-<company>-<role>/job.md` (offer text, URL, date) and
    `variant.yaml`: a complete profile (format at the top of `<skill>/scripts/build.py`; no `extends:` needed),
    with `template_name: <First>-<Last>` and `company: <Company>`. Pick and order content for this offer
-   (apply.md step 2, writing-rules.md).
+   (apply.md step 2, writing-rules.md). Run `python3 <skill>/scripts/brief.py` first and follow it.
 5. `python3 <skill>/scripts/build.py applications/<folder>/variant.yaml`, then
    `python3 <skill>/scripts/ats_check.py CVs/Applications/<Company>/<file>.pdf --job applications/<folder>/job.md`.
-   Fix every ⚠. Notes (ℹ little content) are fine on a short CV: never pad, never invent; if the page looks
+   Fix every ⚠. On a quick CV, "little content" is only a note (ℹ): never pad, never invent; if the page looks
    empty, ask once whether they have more to add.
 6. Look at `.build/preview.png` yourself before showing anything.
 
@@ -51,15 +56,21 @@ Say they can skip any question. If they don't answer, go on with what you have: 
 
 - The PDF: in Cowork with a folder, it's in `CVs/Applications/<Company>/`; otherwise put it where this
   environment lets them download it (see chat.md, "Giving files back").
+- **"Please check your dates, job titles and company names"**: they were read from your CV file and may be
+  misread. Fix anything they point out in master, rebuild.
 - In 3–5 lines: how well they fit, what you put forward, the honest gaps and how to answer them, at most one
-  question. Then: "Want a short message to send with it?" (apply.md step 7).
+  question. Then: "Want a short message to send with it? Tell me in a few words why this company, I'll shape it."
+  (apply.md step 7: they write the core).
 
 ## 5. If they said yes to keeping their info
 
 - Cowork: it's already in their folder. Chat: give them their CV pack (chat.md).
-- One line: "Next time, just send a link." Then, only if they seem interested, mention what would make their
-  CVs better, one at a time and never as a requirement: a 15-minute chat about each role (onboarding 1.4), their
-  own design recreated exactly (design.md), base CVs for the jobs they target (targets.md, profiles.md).
+- One line: "Next time, just send a link."
+- **After every quick CV, one line on the interview**, saying what it would change for them, e.g.: "This CV only
+  uses what your old CV says. A 15-minute chat about each role (real numbers, what was yours vs the team's, the
+  tools you'd defend in an interview) would make every next CV stronger. Want to do it now or later?"
+  (onboarding 1.4; if they didn't save, it also needs a yes to keeping their info). Other improvements (their
+  own design recreated exactly, base CVs per target) come after, one at a time.
 
 If they said no: nothing is kept. If they change their mind before the session ends, copy the scratch folder
 into a folder they choose (or make the pack).

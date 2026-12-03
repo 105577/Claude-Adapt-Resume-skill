@@ -12,7 +12,8 @@ CV folder in one file, which they keep and bring back.
 2. **Find the pack.** Look at the files they attached in this chat, then at the Project's files if the chat is in a
    Project. Unpack it into a writable working folder:
    `python3 <skill>/scripts/pack.py open "<path to CV pack.zip>" cv`, then work inside `cv/` exactly as in a
-   Cowork folder. Run `python3 <skill>/scripts/status.py cv` to see where they are.
+   Cowork folder. Run `python3 <skill>/scripts/status.py cv` to see where they are, and
+   `python3 <skill>/scripts/brief.py cv` for what to keep in mind (their memory travels in the pack).
 3. **No pack?** Use the quick path ([quick.md](quick.md)): their current CV + the offer. If they mention having
    a pack, ask them to attach it. If they say yes to keeping their info, give them their pack at the end.
 
@@ -27,7 +28,7 @@ The person can only get files you put where this chat offers downloads (for exam
 when it exists; otherwise wherever this environment lets you share files). Copy there:
 - the PDF (`cv/CVs/Applications/<Company>/…pdf`) and the note (`note.txt`), and link them in your answer;
 - **a new pack whenever anything in their data changed** (new wording they confirmed, a new application, a
-  preference in `rules.md`, a step finished):
+  preference in `rules.md`, a line in `memory.md`, a step finished):
   `python3 <skill>/scripts/pack.py export cv --out <downloads folder>`. Say in one line: "Here's your updated CV
   pack: replace the old one (in your Project too, if you keep it there)." If nothing changed, don't send a pack.
 

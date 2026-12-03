@@ -14,6 +14,8 @@ then turns any job offer into a sharp one-page CV, in your own words. No technic
 In Claude (desktop app or claude.ai): **Customize → Plugins → Add marketplace**, enter
 `105577/Claude-Adapt-Resume-skill`, then install **Adapt Resume**. It works in Cowork and in chat.
 
+In Claude Code: `/plugin install adapt-resume --marketplace 105577/claude-adapt-resume-skill`
+
 ## Use
 
 Send a job offer link (or paste the offer) and your current CV, in Cowork or in chat. A few minutes later you
@@ -26,6 +28,10 @@ questions first (you can skip them), including whether to keep your info for nex
 
 Whenever you want better CVs, ask Claude to go further: a short chat about each role (real numbers, your own
 words), your own CV design recreated exactly, or base CVs for the kinds of job you target. All optional.
+
+What you tell Claude (what you're looking for, what you have and haven't done, your preferences) is written
+down in your saved info as soon as you say it, and read again before every CV: nothing gets lost in a long
+conversation, and you're never asked the same thing twice.
 
 Claude never invents anything: a new fact only goes on your CV once you've told it. Every CV is checked
 automatically (one line per bullet, a full but uncrowded page, readable by the software recruiters use).

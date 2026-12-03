@@ -115,7 +115,15 @@ def check_onboarding(ws, prog):
              not open_, "go through each with the person: confirm (status: used), correct, or status: avoid", "info"),
         item("5+ skills in their own words", len(m.get("skills") or []) >= 5, "ask which labels feel like them", "soft"),
         item("sources listed", m.get("sources"), "list every file in sources: (master)", "soft"),
+        item("job search noted in content/memory.md", job_search_noted(ws),
+             "write what they look for (role, level, where, language, deal-breakers) in memory.md → Job search", "soft"),
     ]
+
+
+def job_search_noted(ws):
+    import brief
+    mem = ws / "content" / "memory.md"
+    return mem.exists() and any(k.lower().startswith("job search") and v for k, v in brief.sections(mem.read_text()).items())
 
 
 def check_design(ws, prog):

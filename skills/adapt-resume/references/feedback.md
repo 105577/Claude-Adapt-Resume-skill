@@ -15,6 +15,10 @@ once and applied to every future CV. Do this **every time** they correct, prefer
 | "Too crowded" / "looks empty" | `content/settings.yaml → budget:` | Adjust the word range; note why. |
 | A colour/font/spacing change to the design | `template/cv.typ` or `settings.yaml → theme:` | Then run `stress_test.py` again. |
 | Something about the target jobs | `content/targets.yaml` | Update the target (gaps, keywords, why…). |
+| What they look for: role, level, place, remote, contract, timing, deal-breakers | `content/memory.md` → Job search | One dated line. Before targets exist, this is the reference. |
+| Context that isn't on the CV (why they left, a gap, someone they know at a company) | `content/memory.md` → Context | One dated line. |
+| "No, I haven't done / used that" | `content/memory.md` → Not to claim | One dated line, so no CV claims it and nobody asks twice. |
+| A question you asked that's still unanswered | `content/memory.md` → Open questions | Remove the line once answered (and write the answer where it belongs). |
 
 ## Rules
 - **Write it the moment it's said**, then apply it everywhere it matters (base profiles, open applications), and
@@ -23,4 +27,6 @@ once and applied to every future CV. Do this **every time** they correct, prefer
 - A rule that only applied to one application goes in that application's `analysis.md`, not in `rules.md`. Ask
   when unsure ("Is that for every CV, or just this one?").
 - Never delete a variant or a fact: add, correct, or mark `avoid` / `cv: false`. Master is the history.
-- Read `content/rules.md` at the start of every session before writing anything.
+- Run `brief.py` (it shows `memory.md` and `rules.md`) at the start of every session and before every CV.
+- Nothing important lives only in the conversation: it gets summarised. If it matters for a future CV, it's in
+  a file.

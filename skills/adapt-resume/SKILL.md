@@ -30,11 +30,10 @@ Most people using this are not technical. They never type a command, open a YAML
    a `CV` folder inside it), or a `CV pack.zip` they attached (chat: [chat.md](references/chat.md)).
 2. **No saved CV → the quick path, always the default**: their current CV + the offer → a tailored CV in a few
    minutes, a few optional questions, and a yes/no on keeping their info. [quick.md](references/quick.md).
-   Don't propose the longer setup first.
 3. **A saved CV → tailor from it**: [apply.md](references/apply.md). It gets better with what they've saved
    (answers, wording, their design).
-4. **Improvements, only when they want them** (they ask, or you offer one in a line after a CV): each makes their
-   CVs better, none is required, any order.
+4. **Improvements**: after every CV, say in one line what the next improvement would change for their CVs
+   (first: the 15-minute interview). They choose; none is required before a CV.
 
 | Improvement | Guide |
 |---|---|
@@ -43,8 +42,10 @@ Most people using this are not technical. They never type a command, open a YAML
 | The jobs they target, from real offers | [targets.md](references/targets.md) |
 | A finished base CV per target | [profiles.md](references/profiles.md) |
 
-In a saved CV folder, `status.py` shows what's done and what's next for each improvement; trust it over your
-memory of earlier sessions. **Confirmations** are what no script can see ("the recreation looks like my CV"):
+In a saved CV folder, `status.py` shows what's done and what's next for each improvement. **Trust it over your
+memory of earlier sessions**, and run it again before telling the person an improvement is finished: it is
+finished only when status.py says so. The script refuses a sign-off while that step has failing checks or an
+earlier step isn't done: fix what it lists, don't work around it. **Confirmations** are what no script can see ("the recreation looks like my CV"):
 record one only right after the person said it, with their words:
 `python3 <skill>/scripts/status.py --confirm <key> "their words"`. Never record one on their behalf.
 `content/progress.yaml` is written only by status.py and stress_test.py.
@@ -64,23 +65,32 @@ Always: [writing-rules.md](references/writing-rules.md) for every word that goes
    a draft is printed.
 2. **The person's words win.** Keep their phrasing as variants (`verbatim: true`); only trim to fit. Never delete a
    variant: add new ones. In their language, fix grammar/spelling only.
-3. **Every warning is a defect.** `build.py` exits with code 2 when it prints ⚠: fix the content or the design
-   until there are none. Notes (ℹ "little content") are not defects: never pad or invent to silence them; ask
-   once if they have more to add.
+3. **Every warning is a defect.** `build.py` exits with code 2 when it prints ⚠. Fix the content or the design
+   until there are none (or the person explicitly accepts one, recorded in `content/rules.md`). On quick CVs
+   (before the interview), "little content" is only a note (ℹ): never pad or invent; ask once if they have more.
 4. **Look at the result.** After every build, look at `.build/preview.png` (and, for designs, the stress-test
    sheet) with your own eyes: scripts can't see contrast, balance or ugliness.
-5. **Decide the small things, ask about the big ones.** Choose the wording on a CV yourself, from their own
-   words, and say they can ask for another version. Ask before changing what they saved (their wording in
-   master, their design): show before/after.
+5. **Offer choices before changing their content.** For wording, give 2–3 options and let them pick. For a change
+   to their design, show before/after.
 6. **Privacy.** Their data stays in their folder (or their CV pack). Never copy it into the skill folder, never
    send it anywhere else, never use it as an example.
 7. **Their own rules** live in `content/rules.md` and override the defaults in these guides.
+8. **Lasting memory: files, never the conversation.** A long conversation gets summarised and details are lost.
+   - **Before every CV** (and at the start of a session, and after the conversation was summarised):
+     `python3 <skill>/scripts/brief.py` and read all of it. It prints what every CV needs from their saved files:
+     their job search, context, what not to claim, open questions, their rules, targets, design, drafts, and
+     every application so far. Work from it, not from your recollection.
+   - **The moment you learn something, write it down** before you answer: CV facts and wording → `master.yaml`;
+     what they look for, context, a "no, I don't have that", an open question → `content/memory.md` (one dated
+     line); a preference → `rules.md`. Full table: [feedback.md](references/feedback.md). Nothing important may
+     live only in the conversation.
 
 ## Commands (run from their folder; `<skill>` as above)
 
 ```bash
 python3 <skill>/scripts/setup.py                                         # once per session
 python3 <skill>/scripts/status.py [--fast]                               # where are we?
+python3 <skill>/scripts/brief.py                                         # before every CV: what to keep in mind
 python3 <skill>/scripts/status.py --confirm <key> "the person's words"   # record a confirmation
 python3 <skill>/scripts/new_workspace.py [--temp]                        # set up a CV folder here (--temp: scratch, not kept)
 python3 <skill>/scripts/overview.py                                      # content/OVERVIEW.md: plain view of master + targets

@@ -33,15 +33,30 @@ pathlib.Path("applications/2026-12-lumen-ops/variant.yaml").write_text(yaml.safe
 PYEOF
 run build.py applications/2026-12-lumen-ops/variant.yaml >/dev/null && [ -f CVs/Applications/Lumen/Camille-Laurent_Lumen.pdf ] && ok "quick: tailored CV, no warnings" || { run build.py applications/2026-12-lumen-ops/variant.yaml; fail "quick build"; }
 run ats_check.py CVs/Applications/Lumen/Camille-Laurent_Lumen.pdf --job applications/2026-12-lumen-ops/job.md >/dev/null && ok "quick: ATS check" || fail "quick: ATS"
+out=$(run brief.py); grep -q "job search not noted" <<<"$out" && ok "brief: flags an empty job search" || { echo "$out"; fail "brief: empty job search"; }
+"$PY" - <<'PYEOF'
+import pathlib
+m = pathlib.Path("content/memory.md"); s = m.read_text()
+m.write_text(s.replace("## Job search\n", "## Job search\n- Looking for Marketing Ops roles, Paris (2026-12-03)\n", 1))
+PYEOF
+out=$(run brief.py); grep -q "Marketing Ops roles, Paris" <<<"$out" && ! grep -q "job search not noted" <<<"$out" && grep -q "Stage: quick" <<<"$out" && ok "brief: memory shown, quick stage" || { echo "$out"; fail "brief: memory"; }
+"$PY" - <<'PYEOF'
+import yaml, pathlib
+v = yaml.safe_load(pathlib.Path("applications/2026-12-lumen-ops/variant.yaml").read_text())
+v["experience"] = v["experience"][:1]; v["other_roles"] = []; v["company"] = "Thin"
+pathlib.Path("applications/2026-12-thin.yaml").write_text(yaml.safe_dump(v, allow_unicode=True, sort_keys=False))
+PYEOF
+out=$(run build.py applications/2026-12-thin.yaml) && grep -q "ℹ main column" <<<"$out" && ok "quick: little content is a note" || { echo "$out"; fail "quick: little-content note"; }
+cp applications/2026-12-thin.yaml "$T/thin.yaml"
 rm -rf "$(dirname "$Q")"
 
 # --- saved CV, full improvements (any folder that already holds other files)
 cd "$T/Documents"; echo "not a CV" > "other file.txt"
-run new_workspace.py >/dev/null && [ -f CV/content/master.yaml ] && [ ! -e CV/applications/.gitkeep ] && ok "new workspace (in CV/, other files untouched)" || fail "new workspace"
+run new_workspace.py >/dev/null && [ -f CV/content/master.yaml ] && [ -f CV/content/memory.md ] && [ ! -e CV/applications/.gitkeep ] && ok "new workspace (in CV/, other files untouched)" || fail "new workspace"
 out=$(run status.py --fast); grep -q "Documents/CV" <<<"$out" && ok "status finds CV/ from the folder above" || { echo "$out"; fail "status from parent"; }
 cd CV
 D="$SK/examples/demo"
-cp "$D/content/"{master,targets,settings}.yaml "$D/content/rules.md" content/; cp "$D/profiles/"*.yaml profiles/
+cp "$D/content/"{master,targets,settings}.yaml "$D/content/"{rules,memory}.md content/; cp "$D/profiles/"*.yaml profiles/
 cp "$D/assets/photo.jpg" assets/; cp "$D/CVs/Growth-Marketing.pdf" "sources/old cv.pdf"
 cp -r "$D/applications/"* applications/; rm -f applications/*/analysis.md
 run overview.py >/dev/null && ok "overview" || fail "overview"
@@ -56,6 +71,10 @@ run stress_test.py profiles/growth-marketing.yaml >/dev/null && ok "stress test 
 for k in interview_done overview_reviewed design_confirmed targets_validated profiles_approved; do run status.py --confirm $k "e2e" >/dev/null; done
 out=$(run status.py); grep -q "4. Base CVs      done" <<<"$out" && ok "status: steps 1–4 done" || { echo "$out"; fail "status"; }
 run build.py applications/2026-12-fieldnote-growth-marketer/variant.yaml >/dev/null && [ -f CVs/Applications/Fieldnote/note.txt ] && ok "application + note" || fail "application + note"
+cp "$T/thin.yaml" applications/2026-12-thin.yaml
+rc=0; out=$(run build.py applications/2026-12-thin.yaml) || rc=$?; [ $rc -eq 2 ] && grep -q "⚠ main column" <<<"$out" && ok "after the interview, little content is a warning" || { echo "$out"; fail "little-content warning"; }
+rm -rf applications/2026-12-thin.yaml CVs/Applications/Thin
+out=$(run brief.py); grep -q "Stage: interviewed" <<<"$out" && grep -q "No Salesforce" <<<"$out" && grep -q "Never list Canva" <<<"$out" && grep -q "Fieldnote" <<<"$out" && ! grep -q "^⚠" <<<"$out" && ok "brief: memory, rules, applications" || { echo "$out"; fail "brief"; }
 run pack.py export >/dev/null && [ -f "CV pack.zip" ] && ok "pack export" || fail "pack export"
 
 cd "$T/chat/work"                 # a plain chat: empty sandbox, the pack attached
@@ -64,6 +83,7 @@ A=cv/applications/2026-12-lumen-marketing-ops-specialist
 printf 'extends: profiles/marketing-ops.yaml\ncompany: Lumen\n' > "$A/variant.yaml"
 run build.py "$A/variant.yaml" >/dev/null && [ -f cv/CVs/Applications/Lumen/Marketing-Ops_Lumen.pdf ] && ok "chat: tailored CV from the pack" || fail "chat: tailored CV from the pack"
 out=$(run status.py cv --fast); grep -q "4. Base CVs      done" <<<"$out" && ok "chat: progress kept in the pack" || { echo "$out"; fail "chat status"; }
+out=$(run brief.py cv); grep -q "No Salesforce" <<<"$out" && ok "chat: memory kept in the pack" || { echo "$out"; fail "chat memory"; }
 mkdir -p out && run pack.py export cv --out out >/dev/null && [ -f "out/CV pack.zip" ] && ok "chat: updated pack" || fail "chat: updated pack"
 
 [ -z "$(find "$SK" -newer "$T/marker")" ] && ok "nothing written into the skill folder" || { find "$SK" -newer "$T/marker"; fail "skill folder modified"; }

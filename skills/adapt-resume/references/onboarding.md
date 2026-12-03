@@ -69,14 +69,16 @@ Also ask:
 - Languages and real levels; interests they're happy to talk about in an interview.
 - Stories: "Is there a moment you're proud of, or a reason you care about a type of company?"
 
-Write answers into master **as you go** (sources: `interview_<date>`), then re-run `overview.py`.
+Write answers into master **as you go** (sources: `interview_<date>`), then re-run `overview.py`. What isn't for
+the CV goes into `content/memory.md` as you go: what they look for, context, every "no, I don't have that".
 
 ## 1.5 Done when
 
 - Every role has titles, dates and at least 2 confirmed bullet topics (or is marked `cv: false`).
 - No unanswered `question:` on anything that will be printed; drafts are confirmed, corrected or `avoid`.
 - The person has read `content/OVERVIEW.md` and said it's right.
-- Their first preferences are written in `content/rules.md` (see [feedback.md](feedback.md)).
+- Their first preferences are written in `content/rules.md`, and their job search in `content/memory.md`
+  (see [feedback.md](feedback.md)).
 - Recorded, each right after the person said it (quote them):
   `python3 <skill>/scripts/status.py --confirm interview_done "…"`, then `--confirm overview_reviewed "…"`
   (the step's sign-off).

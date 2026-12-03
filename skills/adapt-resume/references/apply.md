@@ -10,6 +10,10 @@ step 4 and anything unconfirmed. In a plain chat (no folder), first read [chat.m
 
 ## Workflow
 
+0. **Brief**: `python3 <skill>/scripts/brief.py`, and read all of it (rule 8 in SKILL.md): their job search,
+   what not to claim, their rules, open questions, earlier applications (same company before? say so).
+   If the offer conflicts with their job search (a deal-breaker, the wrong city), say it in one line before
+   building, and build anyway if they want.
 1. **Save the offer**: `applications/<YYYY-MM>-<company>-<role>/job.md`: full text, URL, date fetched. Fetch the
    link with your web tool. Some job sites block it (LinkedIn often does): then ask them to paste the offer's text,
    or to send the company's own careers-page link. Never tailor from the job title alone.
@@ -20,12 +24,11 @@ step 4 and anything unconfirmed. In a plain chat (no folder), first read [chat.m
    ```
    Override only what the offer needs:
    - `headline`: the job title, or close, **if** it's an honest description (must exist in master; add it there).
-   - `summary`: pick one, or write one in their voice from their own words (into master); they can ask for another.
+   - `summary`: pick, or write 2 options in their voice for them to choose (into master).
    - `experience`: reorder bullets, swap topics/variants to put the offer's requirements first.
    - `skills` / `tools`: reorder so the offer's words come first; drop irrelevant ones.
    - `lang: fr` (etc.) when the offer is in another language: every printed text needs a variant in that language
-     (build warns otherwise). Add faithful translations of their own text (`lang: fr`, `src: [translation]`): a
-     translation is not a new claim, so no confirmation needed. Tell them in one line they can adjust the wording.
+     (build warns otherwise); write missing ones as `draft` and have the person confirm them.
 3. **Build**, fix every warning: `python3 <skill>/scripts/build.py applications/<folder>/variant.yaml`
 4. **Keywords**: `python3 <skill>/scripts/ats_check.py CVs/Applications/<Company>/<Name>_<Company>.pdf --job applications/<folder>/job.md`
    - "in master, not CV": add them where they're true and relevant (bullet variant, tools, summary).
@@ -38,8 +41,8 @@ step 4 and anything unconfirmed. In a plain chat (no folder), first read [chat.m
    - what changed vs the base CV;
    - honest gaps and how to answer them in an interview;
    - questions for the person (anything unconfirmed).
-7. **Short note** (only if wanted): `cover_note.md`. Draft it in their voice from their CV, answers and stories
-   (writing rules); if they give you their own version, polish it instead. `build.py` copies it as `note.txt` next to the PDF, ready to paste.
+7. **Short note** (only if wanted): `cover_note.md`. The person writes the core; you polish and keep their voice
+   (see writing rules). `build.py` copies it as `note.txt` next to the PDF, ready to paste.
 8. **Hand it over**: the PDF (`CVs/Applications/<Company>/…`) and the note, in plain words: fit in one line, the
    2–3 things you changed, any question. Show the preview image if you can. Keep `analysis.md` for whoever wants detail.
 9. When they've applied, add `Applied <date>` at the top of `analysis.md` (or in their own tracker, if they have one).

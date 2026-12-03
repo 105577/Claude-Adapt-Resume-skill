@@ -18,6 +18,7 @@ Example: `<skill>/examples/demo/content/targets.yaml`.
    - **Level**: years, individual contributor or manager, first hire or big team.
    - **Where**: city / remote / countries, and the **language** of the offers (→ the CV language).
    - **Company types**: stage, size, sector.
+   Start from `content/memory.md` (Job search): don't ask again what's already there; add what's new to it.
 3. **Real offers.** Ask for 3–5 real offers per target (links or pasted text). Without them a target is a guess.
    If they have none, search job boards with them, or ask them to save a few. Save each into
    `applications/<YYYY-MM>-<company>-<role>/job.md` (offer text + URL + date). These folders become applications later.

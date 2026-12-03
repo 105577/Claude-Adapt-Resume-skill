@@ -43,7 +43,8 @@ Output: <workspace>/CVs/<template_name>.pdf, or for an application
 A PNG preview is written to .build/preview.png. After the build, scripts/layout_check.py measures the
 real PDF (wrapped bullets, widows, empty bottom, overflow, overlaps).
 Every warning (⚠) is a defect: fix it before sending. Exit code 2 when there are warnings.
-Notes (ℹ) say the page holds little content: add more only if it's true and relevant, never pad.
+On a quick CV (no interview yet: content/progress.yaml has no confirmed.interview_done), "little content" is
+only a note (ℹ): add more only if it's true and relevant, never pad. After the interview it is a warning.
 """
 import json, pathlib, re, shutil, sys
 sys.dont_write_bytecode = True          # the skill folder may be read-only
@@ -53,7 +54,8 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent   # the skill folder (engi
 sys.path.insert(0, str(ROOT / "scripts"))
 import layout_check, pdf  # noqa: E402
 WARN = []
-NOTES = []   # "little content" findings: shown, but never a defect (never pad or invent to silence them)
+NOTES = []   # quick CVs only: "little content" findings, shown but never a defect (never pad or invent)
+QUICK = [False]   # set in main(): True before the interview (the CV only knows what their old CV said)
 
 MONTHS = {
     "en": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
@@ -369,8 +371,11 @@ def readability_checks(data):
     for e in data["education"]:
         words += len(" ".join([e["degree"]] + e["details"]).split())
     if words < B["min_main_words"]:
-        NOTES.append(f"main column has {words} words (this design looks full from ~{B['min_main_words']}): if the person "
-                     "has more true, relevant content, add it; never pad")
+        if QUICK[0]:
+            NOTES.append(f"main column has {words} words (this design looks full from ~{B['min_main_words']}): if the "
+                         "person has more true, relevant content, add it; never pad")
+        else:
+            WARN.append(f"main column has {words} words (min {B['min_main_words']}) — page will look empty, add relevant content")
     if words > B["max_main_words"]:
         WARN.append(f"main column has {words} words (max {B['max_main_words']}) — cut the least relevant content")
     n_tools = sum(len(g["items"]) for g in data["tools"])
@@ -378,7 +383,10 @@ def readability_checks(data):
         WARN.append(f"{n_tools} tools listed (max {B['max_tools']}) — keep only those relevant to the offer")
     side = len(data["skills"]) + n_tools + len(data["certifications"]) + len(data["interests"])
     if side < B["min_sidebar_items"]:
-        NOTES.append(f"sidebar has {side} items (looks full from ~{B['min_sidebar_items']}): add more only if true and relevant")
+        if QUICK[0]:
+            NOTES.append(f"sidebar has {side} items (looks full from ~{B['min_sidebar_items']}): add more only if true and relevant")
+        else:
+            WARN.append(f"sidebar has {side} items (min {B['min_sidebar_items']}) — it will look empty")
     data["_stats"] = {"main_words": words, "tools": n_tools}
 
 
@@ -438,6 +446,9 @@ def main():
     sf = ws / "content/settings.yaml"
     settings = (yaml.safe_load(sf.read_text()) or {}) if sf.exists() else {}
     BUDGET.update(settings.get("budget", {}))
+    pf = ws / "content/progress.yaml"
+    progress = (yaml.safe_load(pf.read_text()) or {}) if pf.exists() else {}
+    QUICK[0] = not (progress.get("confirmed") or {}).get("interview_done")
     BANNED[:] = settings.get("banned_words", BANNED) + settings.get("extra_banned_words", [])
     p = load_profile(src, ws)
     data = build_data(p, master, ws, settings)
