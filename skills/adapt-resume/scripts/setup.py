@@ -46,8 +46,8 @@ def pip(pkgs):
 
 
 def main():
-    if sys.version_info < (3, 9):
-        sys.exit(f"Python {sys.version.split()[0]} is too old (3.9+ needed).")
+    if sys.version_info < (3, 10):
+        sys.exit(f"Python {sys.version.split()[0]} is too old (3.10+ needed).")
     need = missing()
     if need:
         print(f"installing: {', '.join(need)} …")

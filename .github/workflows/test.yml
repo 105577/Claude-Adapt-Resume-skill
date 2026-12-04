@@ -9,10 +9,10 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
-        python: ["3.9", "3.13"]
+        python: ["3.10", "3.13"]
         deps: [latest]
         include:                       # the lowest versions requirements.txt allows
-          - { os: ubuntu-latest, python: "3.9", deps: oldest }
+          - { os: ubuntu-latest, python: "3.10", deps: oldest }
     runs-on: ${{ matrix.os }}
     defaults:
       run:

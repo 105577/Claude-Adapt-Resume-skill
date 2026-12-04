@@ -53,7 +53,7 @@ rm -rf "$(dirname "$Q")"
 # --- saved CV, full improvements (any folder that already holds other files)
 cd "$T/Documents"; echo "not a CV" > "other file.txt"
 run new_workspace.py >/dev/null && [ -f CV/content/master.yaml ] && [ -f CV/content/memory.md ] && [ ! -e CV/applications/.gitkeep ] && ok "new workspace (in CV/, other files untouched)" || fail "new workspace"
-out=$(run status.py --fast); grep -q "Documents/CV" <<<"$out" && ok "status finds CV/ from the folder above" || { echo "$out"; fail "status from parent"; }
+out=$(run status.py --fast); grep -qE "Documents[/\\\\]CV" <<<"$out" && ok "status finds CV/ from the folder above" || { echo "$out"; fail "status from parent"; }
 cd CV
 D="$SK/examples/demo"
 cp "$D/content/"{master,targets,settings}.yaml "$D/content/"{rules,memory}.md content/; cp "$D/profiles/"*.yaml profiles/

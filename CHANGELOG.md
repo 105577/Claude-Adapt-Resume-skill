@@ -35,7 +35,8 @@ Guides
 - Shorter trigger description (now includes "cover letter"); no more "Step N" leftovers.
 
 Project
-- CI on Linux, macOS and Windows, Python 3.9 and 3.13, oldest and latest dependencies.
+- Python 3.10+ (3.9 is end-of-life). CI on Linux, macOS and Windows, Python 3.10 and 3.13, oldest and latest
+  dependencies.
 - Regression tests (`tests/test_engine.py`), CHANGELOG, SECURITY.md.
 
 ## 1.0.0 (2026-12-03)
