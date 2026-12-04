@@ -16,8 +16,9 @@ Prints and saves (.build/extract/design.json):
     unreadable by ATS (text as outlines, split letters…) — tell the person; the recreation fixes it
 Also renders .build/extract/original.png to compare against (scripts/compare.py).
 """
+import sys; sys.dont_write_bytecode = True  # noqa: E702  (the skill folder may be read-only)
+import utf8  # noqa: F401,E402  (Windows: UTF-8 mode)
 import argparse, collections, json, pathlib, sys
-sys.dont_write_bytecode = True
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent   # the skill folder (read only)
 sys.path.insert(0, str(ROOT / "scripts"))

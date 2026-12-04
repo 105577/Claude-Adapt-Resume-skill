@@ -8,6 +8,8 @@
 Where: the folder itself if it's empty (or already a CV workspace); otherwise a "CV" folder inside it, so their
 other files stay untouched. status.py finds it either way.
 """
+import sys; sys.dont_write_bytecode = True  # noqa: E702  (the skill folder may be read-only)
+import utf8  # noqa: F401,E402  (Windows: UTF-8 mode)
 import pathlib, shutil, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -20,7 +22,7 @@ else:
 visible = [p for p in ws.iterdir() if not p.name.startswith(".")] if ws.is_dir() else []
 if visible and not (ws / "content" / "master.yaml").exists():
     ws = ws / "CV"
-if ws == ROOT or ws.is_relative_to(ROOT / "skeleton") or ws.is_relative_to(ROOT / "scripts"):
+if ws.resolve().is_relative_to(ROOT):
     sys.exit("refused: the workspace must be the person's own folder, not the skill folder")
 made = []
 for f in sorted(SKEL.rglob("*")):

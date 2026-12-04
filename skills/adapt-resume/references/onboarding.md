@@ -1,4 +1,4 @@
-# Step 1: Onboarding (setup, sources, master file, interview)
+# Onboarding: their story in depth (sources, master file, interview)
 
 An improvement, never a prerequisite: do it when they want better CVs. If they came through the quick path,
 the workspace and a first master already exist: skip 1.1–1.3 (check them) and go to the interview (1.4).
@@ -13,7 +13,8 @@ fact confirmed by them. This file is the reason the system works: every later CV
    "so your CV is still here next time"). In a plain chat there's no folder: see [chat.md](chat.md).
 2. `python3 <skill>/scripts/setup.py` (prints READY), then, in that folder, `python3 <skill>/scripts/new_workspace.py`
    (it uses the folder if empty, else creates `CV/` inside it, and prints where).
-3. Tell them in two sentences what's going to happen (the 5 steps) and that their data stays in this folder.
+3. Tell them in two sentences what's going to happen (a short chat about each role, to make every CV stronger)
+   and that their data stays in this folder.
 4. Show them where this is going: the demo CV `<skill>/examples/demo/CVs/Growth-Marketing.pdf` (a made-up person).
 
 ## 1.2 Collect sources
@@ -82,6 +83,5 @@ the CV goes into `content/memory.md` as you go: what they look for, context, eve
 - Recorded, each right after the person said it (quote them):
   `python3 <skill>/scripts/status.py --confirm interview_done "…"`, then `--confirm overview_reviewed "…"`
   (the step's sign-off).
-- `python3 <skill>/scripts/status.py` shows step 1 done.
+- `python3 <skill>/scripts/status.py` shows onboarding done.
 
-Next: Step 2, design.

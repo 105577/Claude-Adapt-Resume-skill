@@ -2,8 +2,7 @@
 """
 Layout check: measure the real PDF (word positions), whatever the design.
 
-    python3 <skill>/scripts/layout_check.py CVs/Growth-Marketing.pdf     # uses .build/typst/data/data.json
-    python3 <skill>/scripts/layout_check.py <cv.pdf> --data <file.json>
+    python3 <skill>/scripts/layout_check.py <cv.pdf> --data .build/typst/<pdf name>/data/data.json
 
 Checks (every finding is a defect to fix before sending):
   - bullets that wrap onto a 2nd line (each bullet must be ONE line)
@@ -14,17 +13,14 @@ Checks (every finding is a defect to fix before sending):
 Thresholds: content/settings.yaml → layout: {max_bottom_gap_mm, widow_words, edge_mm}
 build.py runs this automatically after every build.
 """
+import sys; sys.dont_write_bytecode = True  # noqa: E702  (the skill folder may be read-only)
+import utf8  # noqa: F401,E402  (Windows: UTF-8 mode)
 import argparse, json, pathlib, re, sys
-sys.dont_write_bytecode = True
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-import pdf  # noqa: E402
+import pdf as pdf_  # noqa: E402  (check() takes a `pdf` path argument)
 PT_PER_MM = 72 / 25.4
 DEFAULTS = dict(max_bottom_gap_mm=25, widow_words=2, edge_mm=2.5, one_line_bullets=True, min_font_pt=6.5)
 TRANS = str.maketrans({"’": "'", "‘": "'", "“": '"', "”": '"', "–": "-", "—": "-", " ": " ", " ": " "})
-
-
-def read_layout(path):
-    return pdf.read_layout(path)
 
 
 def ns(s):
@@ -77,7 +73,7 @@ def core(w):
 
 def check(pdf, data, settings=None):
     cfg = dict(DEFAULTS, **((settings or {}).get("layout", {})))
-    pages = read_layout(pdf)
+    pages = pdf_.read_layout(pdf)
     warns, stats = [], {"located": 0, "missing": 0, "one_line": set()}
     if not pages:
         return ["could not read the PDF text"], stats
@@ -171,7 +167,7 @@ def check(pdf, data, settings=None):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("pdf")
-    ap.add_argument("--data", default=".build/typst/data/data.json")
+    ap.add_argument("--data", required=True, help=".build/typst/<pdf name>/data/data.json, written by build.py")
     a = ap.parse_args()
     data = json.loads(pathlib.Path(a.data).read_text())
     warns, stats = check(a.pdf, data)

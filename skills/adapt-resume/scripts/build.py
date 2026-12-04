@@ -40,14 +40,15 @@ Design: <workspace>/template/cv.typ — the person's own CV design, recreated in
 
 Output: <workspace>/CVs/<template_name>.pdf, or for an application
 <workspace>/CVs/Applications/<Company>/<template_name>_<Company>.pdf (+ note.txt from cover_note.md).
-A PNG preview is written to .build/preview.png. After the build, scripts/layout_check.py measures the
+A PNG preview is written to .build/preview/<pdf name>.png (the path is printed). After the build, scripts/layout_check.py measures the
 real PDF (wrapped bullets, widows, empty bottom, overflow, overlaps).
 Every warning (⚠) is a defect: fix it before sending. Exit code 2 when there are warnings.
 On a quick CV (no interview yet: content/progress.yaml has no confirmed.interview_done), "little content" is
 only a note (ℹ): add more only if it's true and relevant, never pad. After the interview it is a warning.
 """
+import sys; sys.dont_write_bytecode = True  # noqa: E702  (the skill folder may be read-only)
+import utf8  # noqa: F401,E402  (Windows: UTF-8 mode)
 import json, pathlib, re, shutil, sys
-sys.dont_write_bytecode = True          # the skill folder may be read-only
 import yaml
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent   # the skill folder (engine): never written to
@@ -118,11 +119,26 @@ def shown(path, ws):
     return path.relative_to(ws) if path.is_relative_to(ws) else path
 
 
-def load_profile(path, ws):
-    path = pathlib.Path(path)
-    p = yaml.safe_load(path.read_text()) or {}
+def inside(path, ws, what):
+    """Paths read from a profile stay inside the workspace (a profile may come from a pack someone else made)."""
+    path = (ws / path).resolve()
+    if not path.is_relative_to(ws):
+        sys.exit(f"refused: {what} {path} is outside the CV folder")
+    return path
+
+
+def safe_name(s):
+    """A company or CV name as one file/folder name (no '/', '..' or characters Windows refuses)."""
+    return re.sub(r'[\\/:*?"<>|\x00-\x1f]+', "-", str(s)).strip(" .-") or "CV"
+
+
+def load_profile(path, ws, seen=()):
+    path = pathlib.Path(path).resolve()
+    if path in seen:
+        sys.exit(f"refused: 'extends' loops back to {shown(path, ws)}")
+    p = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
     if "extends" in p:
-        base = load_profile(ws / p.pop("extends"), ws)
+        base = load_profile(inside(p.pop("extends"), ws, "extends:"), ws, seen + (path,))
         base.update(p)  # top-level keys override
         p = base
     return p
@@ -144,12 +160,20 @@ def dates(x, lang):
     return f"{fmt_date(x['start'], lang)} - {fmt_date(x.get('end'), lang)}"
 
 
-def year_range(x):
-    s, e = str(x.get("start", ""))[:4], str(x.get("end", "present"))[:4]
-    return f"{s}-{e}" if s != e else s
+def year_range(x, lang):
+    s = str(x.get("start") or "")[:4]
+    e = str(x["end"])[:4] if x.get("end") not in (None, "present") else LABELS[lang]["present"]
+    return "-".join(dict.fromkeys(p for p in (s, e) if p))   # "2021-2023", "2025-present", "2021" (same year or end only)
 
 
 def pick_variant(variants, sel, lang, where):
+    v = _pick_variant(variants, sel, lang, where)
+    if v.get("status") == "draft":
+        WARN.append(f"{where}: DRAFT wording printed ({v.get('text', '')[:40]}…) — confirm it with the person first")
+    return v
+
+
+def _pick_variant(variants, sel, lang, where):
     """sel: None (first in lang) or int index."""
     if sel is not None:
         if sel >= len(variants):
@@ -287,7 +311,7 @@ def build_data(p, master, ws, settings):
     for e in p.get("education", []):
         x = by_id(master.get("education", []), e["id"], "education")
         deg = e.get("degree", x.get(f"degree_{lang}", x["degree"]))
-        meta = [x["school"], e.get("dates") or year_range(x)]
+        meta = [x["school"], e.get("dates") or year_range(x, lang)]
         spec = x.get(f"specialization_{lang}") or (x.get("specialization") if lang == "en" else None)
         if e.get("show_specialization", True) and spec:
             meta.append(spec)
@@ -348,6 +372,17 @@ def build_data(p, master, ws, settings):
     return data
 
 
+def main_words(data):
+    """Words in the main column (summary, roles, other experience, education): what the budget's word range counts."""
+    n = len(data["summary"].split())
+    for j in data["experience"] + data["other_roles"]:
+        n += len(" ".join([j["title"]] + j["bullets"]).split())
+    n += len(" ".join(data["other"]).split())
+    for e in data["education"]:
+        n += len(" ".join([e["degree"]] + e["details"]).split())
+    return n
+
+
 def readability_checks(data):
     B = BUDGET
     check_text(data["headline"], "headline")
@@ -364,12 +399,7 @@ def readability_checks(data):
             if len(b) > B["max_bullet_chars"]:   # an estimate: confirmed (or dropped) by the real PDF measurement
                 data.setdefault("_long_bullets", []).append(
                     (b, f"{j['company']}: bullet is {len(b)} chars (max {B['max_bullet_chars']}): {b[:50]}…"))
-    words = len(data["summary"].split())
-    for j in data["experience"] + data["other_roles"]:
-        words += len(" ".join([j["title"]] + j["bullets"]).split())
-    words += len(" ".join(data["other"]).split())
-    for e in data["education"]:
-        words += len(" ".join([e["degree"]] + e["details"]).split())
+    words = main_words(data)
     if words < B["min_main_words"]:
         if QUICK[0]:
             NOTES.append(f"main column has {words} words (this design looks full from ~{B['min_main_words']}): if the "
@@ -393,10 +423,10 @@ def readability_checks(data):
 def render(data, template, out, ws, tag="data"):
     """Compile `template` with `data` into `out` (PDF). → page count. Shared with stress_test.py.
     Typst only reads files under one root folder, so everything the design needs is staged into
-    <workspace>/.build/typst/: lib/cv.typ (from the skill), the design's folder, the workspace's assets/,
+    <workspace>/.build/typst/<pdf name>/ (one per output, so builds can run in parallel): lib/cv.typ (from the skill), the design's folder, the workspace's assets/,
     the photo and the data. A design imports "/lib/cv.typ" and reads paths from the data as given."""
     import typst
-    stage = work(ws) / "typst"
+    stage = work(ws) / "typst" / out.stem      # one per output: builds may run in parallel
     for sub in ("data", "lib"):
         (stage / sub).mkdir(parents=True, exist_ok=True)
     shutil.copyfile(ROOT / "lib" / "cv.typ", stage / "lib" / "cv.typ")
@@ -409,13 +439,21 @@ def render(data, template, out, ws, tag="data"):
     if data.get("_photo_src") and data.get("photo"):
         dest = stage / data["photo"].lstrip("/")
         dest.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(data["_photo_src"], dest)
+        from PIL import Image, ImageOps
+        with Image.open(data["_photo_src"]) as im:   # a phone photo would make a 10 MB CV: portals reject those
+            im = ImageOps.exif_transpose(im).convert("RGB")
+            im.thumbnail((900, 900))
+            im.save(dest.with_suffix(".jpg") if dest.suffix.lower() not in (".jpg", ".jpeg") else dest, "JPEG", quality=88)
     (stage / "data" / f"{tag}.json").write_text(
         json.dumps({k: v for k, v in data.items() if not k.startswith("_")}, ensure_ascii=False, indent=1))
     out.parent.mkdir(parents=True, exist_ok=True)
     fonts = [str(ROOT / "fonts")] + ([str(ws / "fonts")] if (ws / "fonts").exists() else [])
-    typst.compile(str(tdir / template.name), output=str(out), root=str(stage), font_paths=fonts,
-                  sys_inputs={"data": f"/data/{tag}.json"})
+    try:
+        typst.compile(str(tdir / template.name), output=str(out), root=str(stage), font_paths=fonts,
+                      sys_inputs={"data": f"/data/{tag}.json"})
+    except (getattr(typst, "TypstError", RuntimeError), RuntimeError) as e:   # typst < 0.14 raises RuntimeError
+        sys.exit(f"the design has an error: {getattr(e, 'diagnostic', None) or e}"
+                 f"\n(in {shown(template, ws)}; line numbers refer to that file)")
     return pdf.page_count(out)
 
 
@@ -425,7 +463,9 @@ def find_template(ws, p, design=None):
         if not t.exists():
             sys.exit(f"no starter design '{design}' (have: {', '.join(x.name for x in (ROOT / 'designs').iterdir() if x.is_dir())})")
         return t
-    t = ws / p.get("template", "template/cv.typ")
+    t = inside(p.get("template", "template/cv.typ"), ws, "template:")
+    if t.suffix != ".typ":
+        sys.exit(f"refused: template: must be a .typ design file, not {shown(t, ws)}")
     if not t.exists():
         sys.exit(f"No design yet: {shown(t, ws)} is missing.\n"
                  "Recreate the person's own CV design (skill step 'design'), or start from a starter design:\n"
@@ -433,7 +473,26 @@ def find_template(ws, p, design=None):
     return t
 
 
+def company_of(variant):
+    """The company an application is for: its `company:`, else the folder name (YYYY-MM-company-role)."""
+    try:
+        c = (yaml.safe_load(variant.read_text(encoding="utf-8")) or {}).get("company")
+    except (OSError, yaml.YAMLError):
+        c = None
+    parts = variant.parent.name.split("-")
+    return c or (parts[2].capitalize() if len(parts) > 2 else variant.parent.name)
+
+
 def main():
+    try:
+        build()
+    except (KeyError, TypeError, ValueError, IndexError, AttributeError, yaml.YAMLError) as e:
+        where = "".join(f" ({f.filename.rsplit('/', 1)[-1]}:{f.lineno})" for f in __import__("traceback").extract_tb(e.__traceback__)[-1:])
+        sys.exit(f"format problem in master.yaml, settings.yaml or the profile: {type(e).__name__}: {e}{where}\n"
+                 f"Compare with <skill>/examples/demo (same structure), fix it, build again.")
+
+
+def build():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     design = next((a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--design=")), None)
     if "--design" in sys.argv[1:]:
@@ -462,26 +521,27 @@ def main():
         out = work(ws) / "designs" / f"{design}.pdf"
     elif src.stem.startswith("_"):              # working profiles (_original…) never go to the clean CVs/ folder
         out = work(ws) / f"{src.stem}.pdf"
-    elif src.name.startswith("variant") or src.parent.parent.name == "applications":
+    elif src.name.startswith("variant") or src.parent.parent.name == "applications" or p.get("company"):
         folder = src.parent
-        parts = folder.name.split("-")
-        company = p.get("company") or (parts[2].capitalize() if len(parts) > 2 else folder.name)  # YYYY-MM-company-role
-        out = ws / "CVs" / "Applications" / company / f"{name}_{company}.pdf"
-        note_src = folder / "cover_note.md"
+        company = safe_name(p.get("company") or company_of(src))
+        name = safe_name(name)
+        same = [v for v in (ws / "applications").glob("*/variant*.yaml")
+                if v.resolve() != src and safe_name(company_of(v)) == company]
+        role = src.stem if src.parent.name == "applications" else folder.name.split("-", 3)[-1]
+        tail = f"_{safe_name(role)}" if same else ""     # two roles at one company: two files, never one over the other
+        out = ws / "CVs" / "Applications" / company / f"{name}_{company}{tail}.pdf"
+        note_out = out.parent / (f"note{tail}.txt")
+        note_src = folder / "cover_note.md" if src.name.startswith("variant") else None
     else:
-        out = ws / "CVs" / f"{name}.pdf"
-    if "output" in p and not design:
-        out = ws / p["output"]
+        out = ws / "CVs" / f"{safe_name(name)}.pdf"
     if "--check" in sys.argv[1:]:   # verification only (status.py): never touches CVs/ or note.txt
-        slug = str(src.relative_to(ws)).replace("/", "_").removesuffix(".yaml")
+        slug = src.relative_to(ws).as_posix().replace("/", "_").removesuffix(".yaml")
         out, note_src = work(ws) / "check" / f"{slug}.pdf", None
     out.parent.mkdir(parents=True, exist_ok=True)
     if note_src and note_src.exists():
         # plain-text note next to the PDF, ready to paste (markdown title lines dropped)
-        body = [l for l in note_src.read_text().split("\n") if not l.startswith("#")]
-        shared = len({v.parent for v in (ws / "applications").glob("*/variant*.yaml")
-                      if (yaml.safe_load(v.read_text()) or {}).get("company") == company}) > 1
-        (out.parent / (f"note_{name}.txt" if shared else "note.txt")).write_text("\n".join(body).strip() + "\n")
+        body = [l for l in note_src.read_text(encoding="utf-8").split("\n") if not l.startswith("#")]
+        note_out.write_text("\n".join(body).strip() + "\n", encoding="utf-8")
 
     pages = render(data, template, out, ws)
     if pages and pages != BUDGET["pages"]:
@@ -491,7 +551,8 @@ def main():
     for b, msg in data.get("_long_bullets", []):
         if b not in stats["one_line"]:      # the PDF could not confirm it fits on one line
             WARN.append(msg)
-    preview = pdf.png(out, work(ws) / "preview.png", dpi=70)
+    (work(ws) / "preview").mkdir(exist_ok=True)
+    preview = pdf.png(out, work(ws) / "preview" / f"{out.stem}.png", dpi=70)
     print(f"✓ {shown(out, ws)}  ({pages or '?'} page(s), {data['_stats']['main_words']} words, {data['_stats']['tools']} tools)"
           f"  preview: {preview}")
     for n in NOTES:

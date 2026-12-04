@@ -34,7 +34,7 @@ step 4 and anything unconfirmed. In a plain chat (no folder), first read [chat.m
    - "in master, not CV": add them where they're true and relevant (bullet variant, tools, summary).
    - "nowhere": **ask the person** whether they have it. Never add it otherwise. Read the offer yourself too: the
      tool only knows words from their master and targets.
-5. **Look** at `.build/preview.png`: one page, nothing wrapped, the offer's top requirements visible in the top third.
+5. **Look** at the preview `build.py` prints (`.build/preview/<pdf name>.png`): one page, nothing wrapped, the offer's top requirements visible in the top third.
 6. **Write `analysis.md`** (kept with the application; tell them the gist in 3–5 lines rather than sending them to it):
    - the role in one line; fit (strong / good / stretch) and why;
    - a table: what they ask → evidence on the CV → ✅ / ⚠ / ❌;
@@ -42,10 +42,11 @@ step 4 and anything unconfirmed. In a plain chat (no folder), first read [chat.m
    - honest gaps and how to answer them in an interview;
    - questions for the person (anything unconfirmed).
 7. **Short note** (only if wanted): `cover_note.md`. The person writes the core; you polish and keep their voice
-   (see writing rules). `build.py` copies it as `note.txt` next to the PDF, ready to paste.
+   (see writing rules). Then build the variant again: that writes the plain-text `note.txt` next to the PDF. `build.py` copies it as `note.txt` next to the PDF, ready to paste.
 8. **Hand it over**: the PDF (`CVs/Applications/<Company>/…`) and the note, in plain words: fit in one line, the
    2–3 things you changed, any question. Show the preview image if you can. Keep `analysis.md` for whoever wants detail.
-9. When they've applied, add `Applied <date>` at the top of `analysis.md` (or in their own tracker, if they have one).
+9. When they've applied, set the first line of `analysis.md` to `**Status:** Applied <date>` (brief.py and status.py
+   read it), even if they also keep their own tracker.
 
 ## Done when
 - The PDF builds without warnings, `ats_check` passes, every "nowhere" keyword was asked about or left out.

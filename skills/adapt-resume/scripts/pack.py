@@ -10,6 +10,8 @@ Everything except the outputs (CVs/), the working files (.build/) and the pack i
 person's folder: unpack it, work in it, and when anything changed give them the new pack to keep (it replaces the
 old one).
 """
+import sys; sys.dont_write_bytecode = True  # noqa: E702  (the skill folder may be read-only)
+import utf8  # noqa: F401,E402  (Windows: UTF-8 mode)
 import pathlib, sys, zipfile
 
 NAME = "CV pack.zip"
@@ -21,9 +23,8 @@ README = ("Your CV pack: your whole CV folder in one file.\n"
 
 
 def export(ws, out_dir=None):
-    ws = pathlib.Path(ws).resolve()
-    if not (ws / "content" / "master.yaml").exists():
-        sys.exit(f"{ws} is not a CV workspace (no content/master.yaml)")
+    from brief import find_ws
+    ws = find_ws(ws)
     out = pathlib.Path(out_dir or ws).resolve() / NAME
     tmp = out.with_name(NAME + ".part")
     n = 0
@@ -39,15 +40,27 @@ def export(ws, out_dir=None):
     print(f"✓ {out}: {n} files, {out.stat().st_size // 1024} KB")
 
 
+MAX_BYTES = 300_000_000   # a CV folder is a few MB: anything bigger unpacked is not a CV pack (or a zip bomb)
+
+
 def open_pack(zpath, dest):
     dest = pathlib.Path(dest).resolve()
     with zipfile.ZipFile(zpath) as z:
-        for m in z.namelist():
+        names = z.namelist()
+        if sum(i.file_size for i in z.infolist()) > MAX_BYTES:
+            sys.exit("refused: this zip unpacks to more than 300 MB, it is not a CV pack")
+        for m in names:
             if not (dest / m).resolve().is_relative_to(dest):      # never write outside the destination
                 sys.exit(f"refused: unsafe path in the pack: {m}")
-        z.extractall(dest)
-    if not (dest / "content" / "master.yaml").exists():
-        sys.exit("this zip is not a CV pack (no content/master.yaml inside)")
+        # a zip of the CV folder itself ("CV/content/master.yaml"): unpack its contents, not the wrapper folder
+        tops = {m.split("/", 1)[0] for m in names}
+        strip = next(iter(tops)) + "/" if len(tops) == 1 and f"{next(iter(tops))}/content/master.yaml" in names else ""
+        if not ("content/master.yaml" in names or strip):
+            sys.exit("this zip is not a CV pack (no content/master.yaml inside)")
+        for i in z.infolist():
+            if i.filename.startswith(strip) and i.filename != strip:
+                i.filename = i.filename[len(strip):]
+                z.extract(i, dest)
     print(f"✓ workspace ready: {dest}")
 
 

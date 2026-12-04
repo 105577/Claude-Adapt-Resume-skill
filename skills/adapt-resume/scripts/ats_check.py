@@ -12,8 +12,9 @@ the offer are in the CV, in master but not on this CV, or nowhere.
 Keyword vocabulary = the person's tools + skills (master.yaml) + every keyword in
 content/targets.yaml + `extra_keywords:` in content/settings.yaml + a small generic list.
 """
+import sys; sys.dont_write_bytecode = True  # noqa: E702  (the skill folder may be read-only)
+import utf8  # noqa: F401,E402  (Windows: UTF-8 mode)
 import argparse, pathlib, re, sys
-sys.dont_write_bytecode = True
 import yaml
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import pdf  # noqa: E402
@@ -70,10 +71,18 @@ def vocab(ws, master):
     return set(uniq.values())
 
 
+def printable(x):
+    """master without what must never be printed (cv: false)."""
+    if isinstance(x, dict):
+        return {} if x.get("cv") is False else {k: printable(v) for k, v in x.items()}
+    return [printable(v) for v in x if not (isinstance(v, dict) and v.get("cv") is False)] if isinstance(x, list) else x
+
+
 def has(term, text, raw=None):
     if term in CASE_SENSITIVE and raw is not None:
-        return re.search(r"(?<![.!?]\s)(?<!^)(?<![\w-])" + re.escape(term) + r"(?![\w-])", raw, re.M) is not None
-    return re.search(r"(?<![\w-])" + re.escape(term.lower()) + r"s?(?![\w-])", text) is not None   # plural ok
+        t = re.escape(term)    # capitalised mid-sentence, or opening a list line ("Notion, Slack"), not "Make a plan"
+        return re.search(r"(?<![.!?]\s)(?<!^)(?<![\w-])" + t + r"(?![\w-])|^" + t + r"(?=\s*(,|$))", raw, re.M) is not None
+    return re.search(r"(?<![\w-])" + re.escape(term.lower()) + r"(?:s|ed|ing)?(?![\w-])", text) is not None   # plural ok
 
 
 def main():
@@ -140,15 +149,17 @@ def main():
         job_raw = pathlib.Path(a.job).read_text()
         job = norm(job_raw)
         in_job = sorted({t for t in vocab(ws, master) if has(t, job, job_raw)}, key=str.lower)
-        master_txt = norm(yaml.safe_dump(master, allow_unicode=True))
+        master_txt = norm(yaml.safe_dump(printable(master), allow_unicode=True))
         covered = [t for t in in_job if has(t, low, raw)]
         in_master = [t for t in in_job if t not in covered and has(t, master_txt)]
         missing = [t for t in in_job if t not in covered and t not in in_master]
         score = len(covered) / len(in_job) * 100 if in_job else 100
         print(f"\nKEYWORDS from job offer: {len(in_job)} recognised, {len(covered)} in CV ({score:.0f}%)")
         print(f"  {OK} in CV:            {', '.join(covered) or '-'}")
-        print(f"  {WARN} in master, not CV: {', '.join(in_master) or '-'}   ← add these where relevant")
-        print(f"  {BAD} nowhere:          {', '.join(missing) or '-'}   ← ask the person; only if true")
+        print(f"  {WARN if in_master else OK} in master, not CV: {', '.join(in_master) or '-'}"
+              + ("   ← add where true and relevant" if in_master else ""))
+        print(f"  {BAD if missing else OK} nowhere:          {', '.join(missing) or '-'}"
+              + ("   ← ask the person; never add without their yes" if missing else ""))
         print("  (vocabulary = your tools, skills and target keywords: unknown terms in the offer are not counted —"
               " read the offer yourself too)")
 

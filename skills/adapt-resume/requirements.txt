@@ -1,4 +1,5 @@
-typst>=0.13
-pyyaml
-pillow
-pymupdf
+# Tested ranges (CI runs the lowest and the latest). Upper bounds: a new major/minor may change layout or APIs.
+typst>=0.13,<0.16
+pyyaml>=6.0,<7
+pillow>=10.0,<14
+pymupdf>=1.24.3,<3

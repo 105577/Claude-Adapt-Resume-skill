@@ -12,8 +12,9 @@ Build the recreation with the ORIGINAL content (same text as the old CV), then c
     a constant offset in y usually means one wrong margin or spacing above it.
   - a similarity score (share of the page where both images agree)
 """
+import sys; sys.dont_write_bytecode = True  # noqa: E702  (the skill folder may be read-only)
+import utf8  # noqa: F401,E402  (Windows: UTF-8 mode)
 import argparse, pathlib, re, sys
-sys.dont_write_bytecode = True
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import pdf as pdfu  # noqa: E402
 MM = 25.4 / 72

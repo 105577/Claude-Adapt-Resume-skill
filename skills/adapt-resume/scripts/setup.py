@@ -7,26 +7,39 @@ Installs the missing Python packages (typst, pyyaml, pillow, pymupdf) with pip, 
 into a temporary folder. Prints "READY" when everything works, otherwise what went wrong in plain words.
 Nothing else is needed: no system tools, no terminal for the person.
 """
-import importlib, pathlib, shutil, subprocess, sys, tempfile
+import sys; sys.dont_write_bytecode = True  # noqa: E702  (the skill folder may be read-only)
+import utf8  # noqa: F401,E402  (Windows: UTF-8 mode)
+import importlib, pathlib, re, shutil, subprocess, sys, tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-PKGS = [("typst", "typst"), ("yaml", "pyyaml"), ("PIL", "pillow"), ("pymupdf", "pymupdf")]
+REQS = [l.split("#")[0].strip() for l in (ROOT / "requirements.txt").read_text().splitlines() if l.split("#")[0].strip()]
+
+
+def ver(s):
+    return tuple(int(x) for x in re.findall(r"\d+", s)[:3])
 
 
 def missing():
+    """Requirements not installed, or installed in a version outside the tested range."""
+    import importlib.metadata as md
     out = []
-    for mod, pkg in PKGS:
+    for req in REQS:
+        name, spec = re.match(r"([\w-]+)(.*)", req).groups()
         try:
-            importlib.import_module(mod)
-        except ImportError:
-            out.append(pkg)
+            have = ver(md.version(name))
+        except md.PackageNotFoundError:
+            out.append(req); continue
+        for op, v in re.findall(r"(>=|<)([\d.]+)", spec):
+            if (have < ver(v)) if op == ">=" else (have >= ver(v)):
+                out.append(req); break
     return out
 
 
 def pip(pkgs):
-    base = [sys.executable, "-m", "pip", "install", "--quiet", "--disable-pip-version-check"]
-    for extra in ([], ["--user"], ["--break-system-packages"], ["--user", "--break-system-packages"]):
-        r = subprocess.run(base + extra + pkgs, capture_output=True, text=True)
+    # -I: never import a pip.py lying in the current folder (it may be the person's Downloads); run from a temp dir too
+    base = [sys.executable, "-I", "-m", "pip", "install", "--quiet", "--disable-pip-version-check"]
+    for extra in ([], ["--user"], ["--user", "--break-system-packages"]):   # never touch the system Python's own packages
+        r = subprocess.run(base + extra + pkgs, capture_output=True, text=True, cwd=tempfile.gettempdir())
         if r.returncode == 0:
             return None
     return (r.stderr or r.stdout).strip().splitlines()[-1:] or ["pip failed"]

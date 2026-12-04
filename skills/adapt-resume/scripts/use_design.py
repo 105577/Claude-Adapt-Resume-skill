@@ -3,37 +3,45 @@
 
     python3 <skill>/scripts/use_design.py classic             # → template/cv.typ in the current folder
     python3 <skill>/scripts/use_design.py sidebar "<folder>"
+    python3 <skill>/scripts/use_design.py banner --replace   # swap the starter in place (design and its budget)
 
 Preview the starter designs with the person's content first:
     python3 <skill>/scripts/build.py profiles/<x>.yaml --design classic   (→ .build/designs/classic.pdf)
 """
+import sys; sys.dont_write_bytecode = True  # noqa: E702  (the skill folder may be read-only)
+import utf8  # noqa: F401,E402  (Windows: UTF-8 mode)
 import pathlib, shutil, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-if len(sys.argv) < 2:
+replace = "--replace" in sys.argv
+args = [a for a in sys.argv[1:] if a != "--replace"]
+if not args:
     sys.exit(__doc__)
-src = ROOT / "designs" / sys.argv[1] / "cv.typ"
+src = ROOT / "designs" / args[0] / "cv.typ"
 if not src.exists():
-    sys.exit(f"no design '{sys.argv[1]}' (have: {', '.join(d.name for d in (ROOT / 'designs').iterdir() if d.is_dir())})")
-ws = pathlib.Path(sys.argv[2] if len(sys.argv) > 2 else ".").resolve()
-if not (ws / "content" / "master.yaml").exists():
-    sys.exit(f"{ws} is not a CV workspace (no content/master.yaml): run new_workspace.py there first")
+    sys.exit(f"no design '{args[0]}' (have: {', '.join(d.name for d in (ROOT / 'designs').iterdir() if d.is_dir())})")
+from brief import find_ws  # noqa: E402
+ws = find_ws(args[1] if len(args) > 1 else ".")
 dest = ws / "template" / "cv.typ"
-if dest.exists():
-    sys.exit("template/cv.typ already exists — remove it first if you really want to replace the design")
+if dest.exists() and not replace:
+    sys.exit("template/cv.typ already exists. To swap it for this starter (their own edits to it are lost): --replace")
 dest.parent.mkdir(parents=True, exist_ok=True)
 shutil.copy(src, dest)
-print(f"✓ template/cv.typ (from the starter '{sys.argv[1]}') — it is now this workspace's own design: edit freely")
+print(f"✓ template/cv.typ (from the starter '{args[0]}') — it is now this workspace's own design: edit freely")
 
 # a starter is already calibrated: give the workspace its budget (bullet length, word range) unless it has one
 budget_f, settings_f = src.parent / "budget.yaml", ws / "content" / "settings.yaml"
 if budget_f.exists() and settings_f.exists():
     import yaml
     s = settings_f.read_text()
-    if not (yaml.safe_load(s) or {}).get("budget"):
+    if replace or not (yaml.safe_load(s) or {}).get("budget"):
         values = {k: v for k, v in (yaml.safe_load(budget_f.read_text()) or {}).items()}
         block = "budget:                    # from the starter design's calibration\n" + "".join(
             f"  {k}: {v}\n" for k, v in values.items())
-        lines = [l for l in s.splitlines(keepends=True) if not l.startswith("budget:")]
+        lines, skip = [], False
+        for l in s.splitlines(keepends=True):     # drop the old budget: block (its line and its indented keys)
+            skip = l.startswith("budget:") or (skip and l[:1] in (" ", "\t", "\n"))
+            if not skip:
+                lines.append(l)
         settings_f.write_text("".join(lines).rstrip("\n") + "\n" + block)
         print("✓ budget set in content/settings.yaml: " + ", ".join(f"{k} {v}" for k, v in values.items()))

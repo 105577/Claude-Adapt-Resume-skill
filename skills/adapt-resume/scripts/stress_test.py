@@ -13,8 +13,9 @@ checks, and writes:
   a calibration of the design: longest one-line bullet, word capacity → suggested budget
     for content/settings.yaml (budget: max_bullet_chars, min_main_words, max_main_words)
 """
+import sys; sys.dont_write_bytecode = True  # noqa: E702  (the skill folder may be read-only)
+import utf8  # noqa: F401,E402  (Windows: UTF-8 mode)
 import copy, pathlib, sys
-sys.dont_write_bytecode = True
 import yaml
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -35,14 +36,7 @@ def sentence(n_chars):
     return out + "."
 
 
-def words(data):
-    n = len(data["summary"].split())
-    for j in data["experience"] + data["other_roles"]:
-        n += len(" ".join([j["title"]] + j["bullets"]).split())
-    n += len(" ".join(data["other"]).split())
-    for e in data["education"]:
-        n += len(" ".join([e["degree"]] + e["details"]).split())
-    return n
+words = build.main_words
 
 
 def cases(base):
@@ -81,7 +75,7 @@ def cases(base):
 
 
 def wraps(pdf, text):
-    pages = layout_check.read_layout(pdf)
+    pages = build.pdf.read_layout(pdf)
     used = layout_check.locate(text, [l for p in pages for l in p["lines"]])
     return None if used is None else len(used) > 1
 

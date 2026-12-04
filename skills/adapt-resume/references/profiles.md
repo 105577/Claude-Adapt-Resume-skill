@@ -1,4 +1,4 @@
-# Step 4: Base profiles (one base CV per target)
+# Base CVs: one finished base CV per target
 
 An improvement, never a prerequisite: needs target jobs (targets.md).
 
@@ -32,7 +32,7 @@ python3 <skill>/scripts/build.py profiles/<target-id>.yaml
 Common fixes: a bullet wraps → `topic#short` or a shorter variant agreed with the person; too few words → add a
 relevant bullet from master; too many → cut the least relevant; a skill not in master → ask, then add it.
 
-Then **open `.build/preview.png`** and check it reads in a few seconds: headline + summary + first bullets of the
+Then **open the preview `build.py` prints** and check it reads in a few seconds: headline + summary + first bullets of the
 first role should already answer "can this person do the job?".
 
 ## 4.3 Review with the person
@@ -45,6 +45,5 @@ If they'll also use Claude in a plain chat, make their CV pack at the end of thi
 - Every target has a profile that builds without warnings and that the person approved.
 - `ats_check.py CVs/<name>.pdf` passes for each (status.py rebuilds and checks them all).
 - `python3 <skill>/scripts/status.py --confirm profiles_approved "…"` after the person approved every base CV, then
-  `status.py` shows step 4 done.
+  `status.py` shows base CVs done.
 
-Next: Step 5, tailoring to an offer.

@@ -1,9 +1,9 @@
-# Step 3: Target jobs
+# Target jobs
 
 An improvement, never a prerequisite: useful when they apply to many similar jobs.
 
 Goal: `content/targets.yaml` defines **2–4 job types** the person will apply to, each grounded in real offers.
-Every base CV (step 4) is built from one target. A CV that tries to fit everything proves nothing; a target says
+Every base CV (profiles.md) is built from one target. A CV that tries to fit everything proves nothing; a target says
 what the CV must prove in the 6 seconds a recruiter gives it.
 
 Example: `<skill>/examples/demo/content/targets.yaml`.
@@ -52,6 +52,5 @@ Write `content/targets.yaml` (one entry per target, schema as in the demo), run 
 - 2–4 targets, each with ≥ 3 real offers saved, must-prove points with evidence, keywords, honest gaps, headline and
   summary chosen by the person, and the profile name it will use.
 - `python3 <skill>/scripts/status.py --confirm targets_validated "…"` after the person validated each target, then
-  `status.py` shows step 3 done.
+  `status.py` shows target jobs done.
 
-Next: Step 4, base profiles.

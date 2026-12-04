@@ -15,8 +15,9 @@ refused while that step still has failing checks, or while an earlier step isn't
 
 State lives in <workspace>/content/progress.yaml (written by this script and by stress_test.py).
 """
+import sys; sys.dont_write_bytecode = True  # noqa: E702  (the skill folder may be read-only)
+import utf8  # noqa: F401,E402  (Windows: UTF-8 mode)
 import datetime, hashlib, pathlib, re, subprocess, sys
-sys.dont_write_bytecode = True
 import yaml
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -211,7 +212,7 @@ def applications(ws, fast):
             rows.append((d.name, f"sample offer for target {samples[d.name]}, no CV yet" if d.name in samples
                          else "offer saved, no CV yet")); continue
         for v in variants:
-            ok, msg = build_check(ws, v, fast)
+            ok, msg = build_check(ws, v, True)   # applications: checked when built; rebuilding all of them each session is slow
             an = d / "analysis.md"
             applied = an.exists() and re.search(r"\bapplied\b", an.read_text(), re.I)
             state = ("✓ " if ok is not False else "✗ ") + msg + ("" if an.exists() else " · analysis.md missing") + (" · applied" if applied else "")

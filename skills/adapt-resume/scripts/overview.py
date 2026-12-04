@@ -4,12 +4,13 @@
     python3 <skill>/scripts/overview.py                 # workspace = the current folder
     python3 <skill>/scripts/overview.py "<folder>"
 """
+import sys; sys.dont_write_bytecode = True  # noqa: E702  (the skill folder may be read-only)
+import utf8  # noqa: F401,E402  (Windows: UTF-8 mode)
 import pathlib, sys
 import yaml
 
-ws = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else ".").resolve()
-if not (ws / "content/master.yaml").exists():
-    sys.exit(f"no content/master.yaml in {ws}")
+from brief import find_ws  # noqa: E402
+ws = find_ws(sys.argv[1] if len(sys.argv) > 1 else ".")
 d = yaml.safe_load((ws / "content/master.yaml").read_text())
 o = []
 w = o.append

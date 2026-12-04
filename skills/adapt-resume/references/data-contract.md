@@ -5,7 +5,7 @@ workspace's design (`template/cv.typ`) with it. A design never reads YAML; it on
 That's why any recreated design works with any content.
 
 How a design is compiled: Typst reads files under one root folder only, so `build.py` stages everything into the
-workspace's hidden `.build/typst/` folder: `lib/cv.typ` (shared helpers, from the skill), the design's own folder
+workspace's hidden `.build/typst/<pdf name>/` folder (one per output): `lib/cv.typ` (shared helpers, from the skill), the design's own folder
 (copied to `/template/`), the workspace's `assets/` (→ `/assets/`), the photo and the JSON. So a design:
 imports `"/lib/cv.typ"`; reads its own extra files (logos, icons) relative to itself or from `/assets/`; never uses
 a path outside that folder. Fonts come from the skill's `fonts/` and the workspace's `fonts/` (add a person's own

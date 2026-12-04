@@ -7,7 +7,7 @@ set -euo pipefail
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
 T="$(mktemp -d)/e2e test"; mkdir -p "$T/skills dir" "$T/Documents" "$T/fakebin" "$T/chat/work"
 cp -r "$REPO/skills/adapt-resume" "$T/skills dir/"; SK="$T/skills dir/adapt-resume"; rm -rf "$SK/examples/demo/.build"
-PY=python3
+PY=${PY:-python3}
 if [ "${FRESH:-}" = 1 ]; then python3 -m venv "$T/venv"; PY="$T/venv/bin/python"; fi
 for t in pdftotext pdfinfo pdffonts pdftoppm; do printf '#!/bin/sh\necho "poppler called: $0" >&2; exit 99\n' > "$T/fakebin/$t"; chmod +x "$T/fakebin/$t"; done
 export PATH="$T/fakebin:$PATH"

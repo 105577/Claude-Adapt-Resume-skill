@@ -1,0 +1,33 @@
+name: test
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        python: ["3.9", "3.13"]
+        deps: [latest]
+        include:                       # the lowest versions requirements.txt allows
+          - { os: ubuntu-latest, python: "3.9", deps: oldest }
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install dependencies
+        run: |
+          req=skills/adapt-resume/requirements.txt
+          if [ "${{ matrix.deps }}" = oldest ]; then sed -E 's/>=([0-9.]+),.*/==\1/' $req > /tmp/oldest.txt; req=/tmp/oldest.txt; fi
+          python -m pip install -r $req
+      - name: Engine regressions
+        run: python -m unittest discover -v tests
+      - name: End to end (setup, quick CV, saved CV, chat pack)
+        run: PY=python bash tests/e2e.sh
