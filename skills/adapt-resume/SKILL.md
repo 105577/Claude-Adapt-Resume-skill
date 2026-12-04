@@ -48,7 +48,8 @@ In a saved CV folder, `status.py` shows what's done and what's next for each imp
 next improvement to offer, never a prerequisite for a CV). **Trust it over your
 memory of earlier sessions**, and run it again before telling the person an improvement is finished: it is
 finished only when status.py says so. The script refuses a sign-off while that step has failing checks or an
-earlier step isn't done: fix what it lists, don't work around it. **Confirmations** are what no script can see ("the recreation looks like my CV"):
+earlier step isn't done (the design can be done any time; targets and base CVs come after the interview): fix
+what it lists, don't work around it. **Confirmations** are what no script can see ("the recreation looks like my CV"):
 record one only right after the person said it, with their words:
 `python3 <skill>/scripts/status.py --confirm <key> "their words"`. Never record one on their behalf.
 `content/progress.yaml` is written only by status.py and stress_test.py.

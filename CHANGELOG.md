@@ -24,6 +24,7 @@ Fixes
   unreadable photo gives a warning, not a crash. `.build/` no longer grows with every application.
 - Clear one-line errors for format mistakes, `extends:` loops and errors in a design (with file and line).
 - ATS check: no keyword suggestions from content marked `cv: false`; a tool name opening a list line is found.
+- The design can be confirmed before the interview (status.py no longer makes it wait).
 - `use_design.py --replace` swaps a starter design and its budget (the old design is kept in `.build/`).
 - `status.py` no longer rebuilds every application at each session.
 

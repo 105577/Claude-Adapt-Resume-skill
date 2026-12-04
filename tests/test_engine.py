@@ -210,6 +210,15 @@ class Engine(unittest.TestCase):
         rc, out = run("ats_check.py", "CVs/Growth-Marketing.pdf", "--job", "job.md", cwd=self.ws)
         self.assertNotIn("Canva", out)
 
+    def test_design_can_be_confirmed_before_the_interview(self):
+        prog = yaml.safe_load((self.ws / "content/progress.yaml").read_text(encoding="utf-8"))
+        prog["confirmed"] = {}
+        self.write("content/progress.yaml", prog)
+        rc, out = run("status.py", "--confirm", "design_confirmed", "looks like my CV", cwd=self.ws)
+        self.assertEqual(rc, 0, out)
+        rc, out = run("status.py", "--confirm", "targets_validated", "ok", cwd=self.ws)
+        self.assertIn("refused", out)
+
     # --- workspace and pack
     def test_new_workspace_refuses_the_skill_folder(self):
         rc, out = run("new_workspace.py", SK, cwd=self.tmp)

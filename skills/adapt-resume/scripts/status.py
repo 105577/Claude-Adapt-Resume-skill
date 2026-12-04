@@ -11,7 +11,8 @@ and before telling the person a step is finished.
 A step is done when its automatic checks pass AND the person's confirmations are recorded.
 Confirmations are things no script can see ("the recreation looks like my CV"). Record one ONLY
 right after the person said it, quoting them. Sign-offs (the last confirmation of a step) are
-refused while that step still has failing checks, or while an earlier step isn't done.
+refused while that step still has failing checks, or while an earlier step isn't done (the design
+step needs none: it can be confirmed before the interview).
 
 State lives in <workspace>/content/progress.yaml (written by this script and by stress_test.py).
 """
@@ -34,6 +35,7 @@ MANUAL = {
     "targets_validated": ("targets", "the person validated each target (job, must-prove, gaps, keywords)"),
     "profiles_approved": ("profiles", "the person approved every base CV"),
 }
+NEEDS = {"design": []}   # steps that don't wait for earlier ones: a design can be confirmed before the interview
 SIGNOFF = {"onboarding": "overview_reviewed", "design": "design_confirmed",
            "targets": "targets_validated", "profiles": "profiles_approved"}
 
@@ -135,7 +137,7 @@ def check_design(ws, prog):
     return [
         item("design in template/cv.typ", t.exists(), "recreate their CV (design.md A) or " + S + "use_design.py <starter>"),
         item("stress test passed for the current design" + (" (the design changed since the last one)" if st and st.get("design") != design_sha(ws) else ""),
-             st.get("design") == design_sha(ws), S + "stress_test.py profiles/<profile>.yaml  (fix the design until PASS)"),
+             st.get("design") == design_sha(ws), S + "stress_test.py <a profile or variant.yaml>  (fix the design until PASS)"),
         item("budget calibrated (max_bullet_chars, min/max_main_words)",
              all(k in budget for k in ("max_bullet_chars", "min_main_words", "max_main_words")),
              "copy the stress test's CALIBRATION into content/settings.yaml → budget:"),
@@ -257,7 +259,7 @@ def main():
         step = MANUAL[key][0]
         checks, done, _ = evaluate(ws, fast=True)
         order = [s for s, _, _ in STEPS]
-        earlier = [s for s in order[:order.index(step)] if not done.get(s, True)]
+        earlier = [s for s in NEEDS.get(step, order[:order.index(step)]) if not done.get(s, True)]
         if earlier:
             sys.exit(f"refused: finish step '{earlier[0]}' first ({S}status.py)")
         if SIGNOFF.get(step) == key:
@@ -289,7 +291,8 @@ def main():
             continue
         mark = "▶" if current is None else "·"
         current = current or step
-        print(f"{mark} {title:16} {n_ok}/{len(items)}" + ("" if mark == "▶" else "  (after the current step)"))
+        print(f"{mark} {title:16} {n_ok}/{len(items)}" + ("" if mark == "▶" else "  (any time)" if step in NEEDS
+                                                          else "  (after the current step)"))
         if mark == "▶":
             for i in items:
                 mark_i = "✓" if i["ok"] else ("⚠" if i["kind"] == "info" else "✗")
