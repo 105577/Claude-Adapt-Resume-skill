@@ -6,7 +6,7 @@
 """
 import sys; sys.dont_write_bytecode = True  # noqa: E702  (the skill folder may be read-only)
 import utf8  # noqa: F401,E402  (Windows: UTF-8 mode)
-import pathlib, sys
+import sys
 import yaml
 
 from brief import find_ws  # noqa: E402

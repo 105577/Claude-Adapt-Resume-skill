@@ -21,7 +21,7 @@ import yaml
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 import build  # noqa: E402
-import layout_check, pdf  # noqa: E402
+import layout_check, pdf as pdf_  # noqa: E402  (functions here take a `pdf` path)
 
 WORDS = ("Built the partner program with sales and finance teams across three markets while cutting "
          "costs and improving reporting quality for every weekly review meeting").split()
@@ -34,9 +34,6 @@ def sentence(n_chars):
             break
         out = (out + " " + w).strip()
     return out + "."
-
-
-words = build.main_words
 
 
 def cases(base):
@@ -75,7 +72,7 @@ def cases(base):
 
 
 def wraps(pdf, text):
-    pages = build.pdf.read_layout(pdf)
+    pages = pdf_.read_layout(pdf)
     used = layout_check.locate(text, [l for p in pages for l in p["lines"]])
     return None if used is None else len(used) > 1
 
@@ -100,14 +97,14 @@ def calibrate(base, template, ws):
     filler = dict(copy.deepcopy(base["experience"][-1]), bullets=[sentence(longest or 70)] * 3)
     for _ in range(12):
         if build.render(d, template, out, ws, tag="calib") > 1:
-            capacity = words(d)
+            capacity = build.main_words(d)
             break
         d["experience"].append(copy.deepcopy(filler))
     return longest, capacity
 
 
 def pdf_png(path, dest):
-    return pdf.png(path, dest, dpi=40)
+    return pdf_.png(path, dest, dpi=40)
 
 
 def main():
@@ -143,7 +140,7 @@ def main():
             warns = [w for w in warns if not w.startswith("page 2")]
         bad = warns or (pages != 1 and name != "maximal")
         failed += bool(bad)
-        print(f"  {'✗' if bad else '✓'} {name:15} {pages} page(s), {words(d)} words" + "".join(f"\n      ⚠ {w}" for w in warns))
+        print(f"  {'✗' if bad else '✓'} {name:15} {pages} page(s), {build.main_words(d)} words" + "".join(f"\n      ⚠ {w}" for w in warns))
         shots.append((name, pdf_png(pdf, sd / f"{name}.png")))
 
     from PIL import Image, ImageDraw

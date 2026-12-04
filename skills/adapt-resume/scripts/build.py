@@ -48,7 +48,7 @@ only a note (ℹ): add more only if it's true and relevant, never pad. After the
 """
 import sys; sys.dont_write_bytecode = True  # noqa: E702  (the skill folder may be read-only)
 import utf8  # noqa: F401,E402  (Windows: UTF-8 mode)
-import json, pathlib, re, shutil, sys
+import json, os, pathlib, re, shutil, sys
 import yaml
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent   # the skill folder (engine): never written to
@@ -120,8 +120,12 @@ def shown(path, ws):
 
 
 def inside(path, ws, what):
-    """Paths read from a profile stay inside the workspace (a profile may come from a pack someone else made)."""
-    path = (ws / path).resolve()
+    """Paths read from a profile or master stay inside the workspace (they may come from a pack someone else made).
+    Checked on the text first: resolving an absolute or network path (\\\\server\\share) would already open it."""
+    s = str(path)
+    if s.startswith(("/", "\\")) or pathlib.PureWindowsPath(s).drive or ".." in re.split(r"[\\/]", s):
+        sys.exit(f"refused: {what} {s} must be a path inside the CV folder (like assets/photo.jpg)")
+    path = (ws / s).resolve()
     if not path.is_relative_to(ws):
         sys.exit(f"refused: {what} {path} is outside the CV folder")
     return path
@@ -129,7 +133,11 @@ def inside(path, ws, what):
 
 def safe_name(s):
     """A company or CV name as one file/folder name (no '/', '..' or characters Windows refuses)."""
-    return re.sub(r'[\\/:*?"<>|\x00-\x1f]+', "-", str(s)).strip(" .-") or "CV"
+    s = re.sub(r'[\\/:*?"<>|\x00-\x1f]+', "-", str(s)).strip(" .-")[:80] or "CV"
+    return s + "_" if s.split(".")[0].upper() in WINDOWS_RESERVED else s
+
+
+WINDOWS_RESERVED = {"CON", "PRN", "AUX", "NUL", *(f"COM{i}" for i in range(1, 10)), *(f"LPT{i}" for i in range(1, 10))}
 
 
 def load_profile(path, ws, seen=()):
@@ -162,7 +170,7 @@ def dates(x, lang):
 
 def year_range(x, lang):
     s = str(x.get("start") or "")[:4]
-    e = str(x["end"])[:4] if x.get("end") not in (None, "present") else LABELS[lang]["present"]
+    e = str(x["end"])[:4] if x.get("end") not in (None, "present") else (LABELS[lang]["present"] if s else "")
     return "-".join(dict.fromkeys(p for p in (s, e) if p))   # "2021-2023", "2025-present", "2021" (same year or end only)
 
 
@@ -215,7 +223,7 @@ def resolve_bullets(entry, sels, lang):
             sv = [v for v in b["variants"] if v.get("short") and v.get("lang", "en") == lang]
             if not sv:
                 WARN.append(f"{entry['id']}.{topic}: no short variant, using default")
-            out.append((sv[0] if sv else pick_variant(b["variants"], None, lang, f"{entry['id']}.{topic}"))["text"])
+            out.append(pick_variant(sv or b["variants"], None, lang, f"{entry['id']}.{topic}")["text"])
             continue
         out.append(pick_variant(b["variants"], int(idx) if idx else None, lang, f"{entry['id']}.{topic}")["text"])
     return out
@@ -265,9 +273,11 @@ def build_data(p, master, ws, settings):
     idn = master["identity"]
     labels = dict(LABELS[lang], **(settings.get("labels", {}).get(lang, {})))
     photo = idn.get("photo_header") or idn.get("photo")
-    if photo and not (ws / photo).exists():
-        WARN.append(f"photo '{photo}' not found — building without photo")
-        photo = None
+    if photo:
+        photo = inside(photo, ws, "photo:")
+        if not photo.is_file():
+            WARN.append(f"photo '{shown(photo, ws)}' not found — building without photo")
+            photo = None
     contact = [idn.get(k) for k in ("email", "phone", "linkedin", "website")]
     loc = p.get("location", idn.get("location"))
     data = {
@@ -277,8 +287,8 @@ def build_data(p, master, ws, settings):
         "contact": [c for c in contact + [loc] if c],
         "contact_fields": {k: idn.get(k) for k in ("email", "phone", "linkedin", "website")} | {"location": loc or None},
         "links": {c: c for c in [idn.get("linkedin"), idn.get("website")] if c},
-        "photo": "/" + pathlib.PurePath(photo).as_posix().lstrip("/") if photo else None,   # path inside the build
-        "_photo_src": str(ws / photo) if photo else None,
+        "photo": "/photo.jpg" if photo else None,   # path inside the build: render() writes it there
+        "_photo_src": str(photo) if photo else None,
         "experience": [], "other": [], "other_roles": [], "education": [], "skills": [], "tools": [],
         "certifications": [], "languages": [], "interests": [],
         "style": p.get("style", {}),
@@ -433,17 +443,22 @@ def render(data, template, out, ws, tag="data"):
     tdir = stage / "template"
     if tdir.exists():
         shutil.rmtree(tdir)
-    shutil.copytree(template.parent, tdir, ignore=shutil.ignore_patterns("preview.png", ".*"))
+    def skip(d, names):   # hidden files, old previews, and links (they could point anywhere on the computer)
+        return [n for n in names if n.startswith(".") or n == "preview.png" or os.path.islink(os.path.join(d, n))]
+    shutil.copytree(template.parent, tdir, ignore=skip)
     if (ws / "assets").is_dir():
-        shutil.copytree(ws / "assets", stage / "assets", dirs_exist_ok=True)
+        shutil.copytree(ws / "assets", stage / "assets", dirs_exist_ok=True, ignore=skip)
     if data.get("_photo_src") and data.get("photo"):
-        dest = stage / data["photo"].lstrip("/")
-        dest.parent.mkdir(parents=True, exist_ok=True)
         from PIL import Image, ImageOps
-        with Image.open(data["_photo_src"]) as im:   # a phone photo would make a 10 MB CV: portals reject those
-            im = ImageOps.exif_transpose(im).convert("RGB")
-            im.thumbnail((900, 900))
-            im.save(dest.with_suffix(".jpg") if dest.suffix.lower() not in (".jpg", ".jpeg") else dest, "JPEG", quality=88)
+        try:
+            with Image.open(data["_photo_src"], formats=["JPEG", "PNG", "WEBP"]) as im:   # a phone photo: 10 MB CV
+                im.draft("RGB", (1800, 1800))            # JPEG: decode at reduced size
+                im = ImageOps.exif_transpose(im)
+                im.thumbnail((900, 900))
+                im.convert("RGB").save(stage / "photo.jpg", "JPEG", quality=88)
+        except (OSError, ValueError, Image.DecompressionBombError) as e:
+            WARN.append(f"photo could not be read ({type(e).__name__}): use a JPEG or PNG — building without photo")
+            data["photo"] = None
     (stage / "data" / f"{tag}.json").write_text(
         json.dumps({k: v for k, v in data.items() if not k.startswith("_")}, ensure_ascii=False, indent=1))
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -454,6 +469,9 @@ def render(data, template, out, ws, tag="data"):
     except (getattr(typst, "TypstError", RuntimeError), RuntimeError) as e:   # typst < 0.14 raises RuntimeError
         sys.exit(f"the design has an error: {getattr(e, 'diagnostic', None) or e}"
                  f"\n(in {shown(template, ws)}; line numbers refer to that file)")
+    for d in ("template", "assets"):            # the PDF is made: don't let .build grow with every application
+        shutil.rmtree(stage / d, ignore_errors=True)
+    (stage / "photo.jpg").unlink(missing_ok=True)
     return pdf.page_count(out)
 
 
@@ -486,10 +504,14 @@ def company_of(variant):
 def main():
     try:
         build()
+    except FileNotFoundError as e:
+        sys.exit(f"file not found: {e.filename}")
     except (KeyError, TypeError, ValueError, IndexError, AttributeError, yaml.YAMLError) as e:
-        where = "".join(f" ({f.filename.rsplit('/', 1)[-1]}:{f.lineno})" for f in __import__("traceback").extract_tb(e.__traceback__)[-1:])
+        import traceback
+        where = "".join(f" (engine: {pathlib.Path(f.filename).name}:{f.lineno})" for f in traceback.extract_tb(e.__traceback__)[-1:])
         sys.exit(f"format problem in master.yaml, settings.yaml or the profile: {type(e).__name__}: {e}{where}\n"
-                 f"Compare with <skill>/examples/demo (same structure), fix it, build again.")
+                 "Compare with <skill>/examples/demo (same structure), fix it, build again. If the files match the demo's "
+                 "structure, it's a bug in the engine: say so to the person.")
 
 
 def build():
@@ -525,9 +547,10 @@ def build():
         folder = src.parent
         company = safe_name(p.get("company") or company_of(src))
         name = safe_name(name)
-        same = [v for v in (ws / "applications").glob("*/variant*.yaml")
+        same = [v for v in [*(ws / "applications").glob("*/variant*.yaml"), *(ws / "applications").glob("*.yaml")]
                 if v.resolve() != src and safe_name(company_of(v)) == company]
-        role = src.stem if src.parent.name == "applications" else folder.name.split("-", 3)[-1]
+        role = src.stem if src.parent.name == "applications" else folder.name.split("-", 3)[-1] + (
+            "" if src.stem == "variant" else "_" + src.stem.removeprefix("variant").strip("_-"))
         tail = f"_{safe_name(role)}" if same else ""     # two roles at one company: two files, never one over the other
         out = ws / "CVs" / "Applications" / company / f"{name}_{company}{tail}.pdf"
         note_out = out.parent / (f"note{tail}.txt")

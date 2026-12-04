@@ -86,7 +86,7 @@ python3 <skill>/scripts/build.py <any profile or variant.yaml> --design banner
 ```
 Show the three previews with **their** content (`.build/designs/*.pdf`, or the PNG each build prints). When they
 pick one: `python3 <skill>/scripts/use_design.py <name>` (add `--replace` if a starter is already in place, e.g.
-from a quick CV: it swaps the design and its budget), then adjust colours/fonts in `content/settings.yaml → theme:`
+from a quick CV: it swaps the design and its budget; the old design is kept in `.build/`), then adjust colours/fonts in `content/settings.yaml → theme:`
 (keys at the top of the design file). Run steps 4 and 5 above.
 
 ## Done when

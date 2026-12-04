@@ -82,7 +82,7 @@ def has(term, text, raw=None):
     if term in CASE_SENSITIVE and raw is not None:
         t = re.escape(term)    # capitalised mid-sentence, or opening a list line ("Notion, Slack"), not "Make a plan"
         return re.search(r"(?<![.!?]\s)(?<!^)(?<![\w-])" + t + r"(?![\w-])|^" + t + r"(?=\s*(,|$))", raw, re.M) is not None
-    return re.search(r"(?<![\w-])" + re.escape(term.lower()) + r"(?:s|ed|ing)?(?![\w-])", text) is not None   # plural ok
+    return re.search(r"(?<![\w-])" + re.escape(term.lower()) + r"s?(?![\w-])", text) is not None   # plural ok
 
 
 def main():
@@ -148,7 +148,7 @@ def main():
     if a.job:
         job_raw = pathlib.Path(a.job).read_text()
         job = norm(job_raw)
-        in_job = sorted({t for t in vocab(ws, master) if has(t, job, job_raw)}, key=str.lower)
+        in_job = sorted({t for t in vocab(ws, printable(master)) if has(t, job, job_raw)}, key=str.lower)
         master_txt = norm(yaml.safe_dump(printable(master), allow_unicode=True))
         covered = [t for t in in_job if has(t, low, raw)]
         in_master = [t for t in in_job if t not in covered and has(t, master_txt)]

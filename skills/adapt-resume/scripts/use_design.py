@@ -26,6 +26,12 @@ dest = ws / "template" / "cv.typ"
 if dest.exists() and not replace:
     sys.exit("template/cv.typ already exists. To swap it for this starter (their own edits to it are lost): --replace")
 dest.parent.mkdir(parents=True, exist_ok=True)
+if dest.exists():   # --replace: keep the old design (it may be a recreation that took hours)
+    import time
+    keep = ws / ".build" / f"cv_replaced_{time.strftime('%Y%m%d-%H%M%S')}.typ"
+    keep.parent.mkdir(exist_ok=True)
+    shutil.copy(dest, keep)
+    print(f"  (old design kept in {keep.relative_to(ws)})")
 shutil.copy(src, dest)
 print(f"✓ template/cv.typ (from the starter '{args[0]}') — it is now this workspace's own design: edit freely")
 
@@ -40,6 +46,8 @@ if budget_f.exists() and settings_f.exists():
             f"  {k}: {v}\n" for k, v in values.items())
         lines, skip = [], False
         for l in s.splitlines(keepends=True):     # drop the old budget: block (its line and its indented keys)
+            if l.startswith("#"):                 # comments stay, and don't end the block
+                lines.append(l); continue
             skip = l.startswith("budget:") or (skip and l[:1] in (" ", "\t", "\n"))
             if not skip:
                 lines.append(l)

@@ -53,13 +53,16 @@ def open_pack(zpath, dest):
             if not (dest / m).resolve().is_relative_to(dest):      # never write outside the destination
                 sys.exit(f"refused: unsafe path in the pack: {m}")
         # a zip of the CV folder itself ("CV/content/master.yaml"): unpack its contents, not the wrapper folder
+        names = [m for m in names if not m.startswith("__MACOSX/")]      # Finder's resource forks
         tops = {m.split("/", 1)[0] for m in names}
         strip = next(iter(tops)) + "/" if len(tops) == 1 and f"{next(iter(tops))}/content/master.yaml" in names else ""
         if not ("content/master.yaml" in names or strip):
             sys.exit("this zip is not a CV pack (no content/master.yaml inside)")
         for i in z.infolist():
-            if i.filename.startswith(strip) and i.filename != strip:
+            if i.filename.startswith(strip) and i.filename != strip and not i.filename.startswith("__MACOSX/"):
                 i.filename = i.filename[len(strip):]
+                if not (dest / i.filename).resolve().is_relative_to(dest):   # the name as written, links included
+                    sys.exit(f"refused: unsafe path in the pack: {i.filename}")
                 z.extract(i, dest)
     print(f"✓ workspace ready: {dest}")
 

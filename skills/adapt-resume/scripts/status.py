@@ -174,7 +174,7 @@ def build_check(ws, path, fast):
         return False, "does not build: " + (r.stderr or r.stdout).strip().splitlines()[-1][:100]
     if warns:
         return False, f"{len(warns)} warning(s), e.g. {warns[0][2:80]}"
-    slug = str(pathlib.Path(path).resolve().relative_to(ws)).replace("/", "_").removesuffix(".yaml")
+    slug = pathlib.Path(path).resolve().relative_to(ws).as_posix().replace("/", "_").removesuffix(".yaml")   # as build.py
     a = subprocess.run([sys.executable, str(ROOT / "scripts/ats_check.py"), str(ws / ".build/check" / f"{slug}.pdf"),
                         "--workspace", str(ws)], capture_output=True, text=True)
     if a.returncode != 0:
@@ -197,7 +197,7 @@ def check_profiles(ws, prog, fast):
     return items
 
 
-def applications(ws, fast):
+def applications(ws):
     tf = ws / "content" / "targets.yaml"
     samples = {}
     for t in ((yaml.safe_load(tf.read_text()) or {}) if tf.exists() else {}).get("targets") or []:
@@ -212,7 +212,7 @@ def applications(ws, fast):
             rows.append((d.name, f"sample offer for target {samples[d.name]}, no CV yet" if d.name in samples
                          else "offer saved, no CV yet")); continue
         for v in variants:
-            ok, msg = build_check(ws, v, True)   # applications: checked when built; rebuilding all of them each session is slow
+            ok, msg = None, "checked when it was built"   # rebuilding every application each session is slow
             an = d / "analysis.md"
             applied = an.exists() and re.search(r"\bapplied\b", an.read_text(), re.I)
             state = ("✓ " if ok is not False else "✗ ") + msg + ("" if an.exists() else " · analysis.md missing") + (" · applied" if applied else "")
@@ -294,7 +294,7 @@ def main():
             for i in items:
                 mark_i = "✓" if i["ok"] else ("⚠" if i["kind"] == "info" else "✗")
                 print(f"    {mark_i} {i['text']}" + ("" if i["ok"] else f"\n        → {i['fix']}"))
-    apps = applications(ws, fast) if (ws / "applications").exists() else []
+    apps = applications(ws) if (ws / "applications").exists() else []
     if current is None:
         print(f"▶ 5. Applications  ongoing: {len([a for a in apps if 'no CV yet' not in a[1]])} CV(s)")
     else:

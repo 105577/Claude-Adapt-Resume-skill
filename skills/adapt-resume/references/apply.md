@@ -42,7 +42,7 @@ step 4 and anything unconfirmed. In a plain chat (no folder), first read [chat.m
    - honest gaps and how to answer them in an interview;
    - questions for the person (anything unconfirmed).
 7. **Short note** (only if wanted): `cover_note.md`. The person writes the core; you polish and keep their voice
-   (see writing rules). Then build the variant again: that writes the plain-text `note.txt` next to the PDF. `build.py` copies it as `note.txt` next to the PDF, ready to paste.
+   (see writing rules). Then build the variant again: that writes the plain-text `note.txt` next to the PDF. It's ready to paste.
 8. **Hand it over**: the PDF (`CVs/Applications/<Company>/…`) and the note, in plain words: fit in one line, the
    2–3 things you changed, any question. Show the preview image if you can. Keep `analysis.md` for whoever wants detail.
 9. When they've applied, set the first line of `analysis.md` to `**Status:** Applied <date>` (brief.py and status.py
